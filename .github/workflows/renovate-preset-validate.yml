@@ -39,7 +39,7 @@ jobs:
             command -p echo
           }>>"$GITHUB_OUTPUT"
       - name: Validate Renovate presets
-        uses: docker://renovate/renovate:44.264.1@sha256:35777dd4aa87beee05ba64c7728a2c5e3c70687fdb654909710bac93c697efd1
+        uses: docker://renovate/renovate:45.24.7@sha256:a92525384f713ad78ba6b09243d10363aa6e496e9a0bb597512f7eaf5f75382f
         with:
           entrypoint: renovate-config-validator
           # cannot be single quoted

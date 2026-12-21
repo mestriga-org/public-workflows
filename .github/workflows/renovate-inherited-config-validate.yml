@@ -21,7 +21,7 @@ jobs:
             /org-inherited-config.json
             !*/
       - name: Validate org-inherited-config.json
-        uses: docker://renovate/renovate:45.41.0@sha256:c6feae9086fcf8dd4a244c8c13079542df0765cd520d7c643a1d8bbf78117ea3
+        uses: docker://renovate/renovate:45.41.3@sha256:c3ea18cae8788a84f02e6dee8a819ea7690f8550f9796e0b128981a4bab63b7f
         with:
           entrypoint: renovate-config-validator
           args: --strict -- org-inherited-config.json

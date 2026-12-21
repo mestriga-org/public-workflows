@@ -32,10 +32,7 @@ runs:
               policies:
                 mestriga-org/public-workflows/*: ref-pin
         "
-        {
-          command -p printf result=
-          exec mktemp -dp "${RUNNER_TEMP:?}"
-        } >>"${GITHUB_OUTPUT:?}"
+        >>"${GITHUB_OUTPUT:?}" command -p printf result=%s\\n "${config:?}"
     - name: Run
       uses: zizmorcore/zizmor-action@v0.9.2 # zizmor: ignore[unpinned-uses]
       with:

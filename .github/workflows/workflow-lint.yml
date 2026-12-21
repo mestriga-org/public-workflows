@@ -26,5 +26,6 @@ jobs:
           with:
             advanced-security: false
             annotations: true
+            # persona: pedantic (TODO uncomment this)
             strict-collection: true
             version: 1.33.1

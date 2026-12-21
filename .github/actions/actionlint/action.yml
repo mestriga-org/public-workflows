@@ -19,7 +19,7 @@ runs:
         }
     - name: Install
       env:
-        arg_1: v1.17.0
+        arg_1: v1.17.1
         GH_TOKEN: ${{ github.token }}
       shell: sh
       run: |-

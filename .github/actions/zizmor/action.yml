@@ -30,6 +30,7 @@ runs:
           unpinned-uses:
             config:
               policies:
+                mestriga-org/github-workflows/*: ref-pin
                 mestriga-org/public-workflows/*: ref-pin
         "
         >>"${GITHUB_OUTPUT:?}" command -p printf result=%s\\n "${config:?}"

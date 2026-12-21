@@ -29,7 +29,7 @@ runs:
         unset -v repo; readonly repo=kjanat/actionlint
         unset -v tempfile; tempfile=
         trap 'case ${tempfile?} in ("") ;; (*) command -p rm -- "${tempfile:?}"; esac' EXIT
-        tempfile=$(exec mktemp)
+        tempfile=$(exec mktemp -p "${RUNNER_TEMP:?}")
         command gh release -R "${repo:?}" download --clobber -O "${tempfile:?}" -p actionlint_*_linux_amd64.tar.gz -- "${1:?}"
         command gh release -R "${repo:?}" verify-asset -- "${1:?}" "${tempfile:?}"
         (CDPATH='' cd -- ~/; command -p mkdir -p .local/bin)
@@ -48,7 +48,7 @@ runs:
               case $? in (1) ;; (*) exit; esac
               config_file=
               trap 'case ${config_file?} in ("") ;; (*) command -p rm -- "${config_file:?}"; esac' EXIT
-              config_file=$(exec mktemp)
+              config_file=$(exec mktemp -p "${RUNNER_TEMP:?}")
               >>"${config_file:?}" command -p printf %s "\
         # yaml-language-server: \$schema=https://raw.githubusercontent.com/kjanat/actionlint/refs/tags/v1.17.0/actionlint.schema.json
         # https://github.com/kjanat/actionlint/blob/v1.17.0/docs/config.md

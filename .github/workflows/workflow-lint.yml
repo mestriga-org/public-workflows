@@ -21,3 +21,5 @@ jobs:
           uses: $/.github/actions/actions-lock-verify
         - name: Actionlint
           uses: $/.github/actions/actionlint
+        - name: Zizmor
+          uses: $/.github/actions/zizmor

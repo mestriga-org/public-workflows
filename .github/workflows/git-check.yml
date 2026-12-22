@@ -30,7 +30,7 @@ jobs:
               unset -v parent; parent=$(command git hash-object -t tree -- /dev/null)
               exec git -c core.whitespace=tabwidth=1,indent_with_nontab diff-index --cached --check "${parent:?}" --
           - name: Check diff attributes
-            # can grep a tree and set attr-source
+            # can perform on tree with git grep by setting attr-source
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             run: |-
@@ -43,7 +43,6 @@ jobs:
             # cannot be performed on tree because:
             # - exclude-standard is not available in ls-tree
             # - ignore patterns are never retrieved from trees
-            # TODO: core.quotepath effect
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             shell: bash
@@ -51,16 +50,14 @@ jobs:
               set -Cfu -o posix
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               shopt -s lastpipe
-              exec git ls-files -ci --exclude-standard -- | {
+              exec git -c core.quotePath= ls-files -ci --exclude-standard -- | {
                   unset -v -- path
                   IFS= read -r path || case $? in (1) exit 0 ;; (*) exit; esac
                   >&2 command -p printf 'Ignored file: %s'\\n "${path:?}"
                   exit 1
               }
           - name: Check text attributes
-            # cannot be performed on a tree because:
-            # - eolinfo is not available in ls-tree
-            # todo effect of core.quotepath
+            # cannot be performed on a tree because ls-tree --format does not support %(eolinfo)
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             shell: bash
@@ -68,7 +65,7 @@ jobs:
               set -Cfu -o posix
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               shopt -s lastpipe
-              exec git ls-files -c --format='.%(eolinfo:index)%x09.%(eolattr)%x09%(path)' -- | {
+              exec git -c core.quotePath= ls-files -c --format='.%(eolinfo:index)%x09.%(eolattr)%x09%(path)' -- | {
                   unset -v -- info attr path
                   while :; do
                       IFS=$'\t' read -r -- info attr path || case $? in (1) break;; (*) exit; esac

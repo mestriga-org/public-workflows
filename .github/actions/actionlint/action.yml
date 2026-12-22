@@ -34,28 +34,34 @@ runs:
         command gh release -R "${repo:?}" verify-asset -- "${1:?}" "${tempfile:?}"
         (CDPATH='' cd -- ~/; command -p mkdir -p .local/bin)
         command tar -C ~/.local/bin -xzf "${tempfile:?}" -- actionlint
-    - name: Run
+    - name: Configure
+      id: configure
       shell: sh
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        unset -v config_file
-        config_file=.github/actionlint.yaml
-        command -p [ -e "${config_file:?}" ] || {
-            case $? in (1) ;; (*) exit; esac
-            config_file=.github/actionlint.yml
-            command -p [ -e "${config_file:?}" ] || {
-              case $? in (1) ;; (*) exit; esac
-              config_file=
-              trap 'case ${config_file?} in ("") ;; (*) command -p rm -- "${config_file:?}"; esac' EXIT
-              config_file=$(exec mktemp -p "${RUNNER_TEMP:?}")
-              >>"${config_file:?}" command -p printf %s "\
-        # yaml-language-server: \$schema=https://raw.githubusercontent.com/kjanat/actionlint/refs/tags/v1.17.0/actionlint.schema.json
-        # https://github.com/kjanat/actionlint/blob/v1.17.0/docs/config.md
-        policy:
+        >>"${GITHUB_OUTPUT:?}" command -p printf result=
+        unset -v config
+        for config in .github/actionlint.yaml .github/actionlint.yml; do
+          if command -p [ -e "${config:?}" ]
+          then break
+          else case $? in (1) ;; (*) exit; esac
+          config=
+        done
+        case $config in ('')
+          config=$(exec mktemp -p "${RUNNER_TEMP:?}")
+          >>"${config:?}" command -p printf %s\\n \
+        'policy:
             disallow-suppressions: true
-            require-job-timeout: true
-        "
-          }
-        }
-        command actionlint -color -config-file "${config_file:?}"
+            require-job-timeout: true'
+        esac
+        >>"${GITHUB_OUTPUT:?}" command -p printf result=%s\\n "${config:?}"
+    - name: Run
+      shell: sh
+      env:
+        arg_1: ${{ steps.configure.outputs.result }}
+      run: |-
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        set -- "$arg_1"; unset -v arg_1
+        exec actionlint -color -config-file "${1:?}"

@@ -19,13 +19,15 @@ runs:
         }
     - name: Install
       env:
-        arg_1: v1.17.1
+        env:
+        # renovate: datasource=github-releases depName=kjanat/actionlint
+        arg_VERSION: v1.17.0
         GH_TOKEN: ${{ github.token }}
       shell: sh
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        set -- "$arg_1"; unset -v arg_1
+        set -- "$arg_VERSION"; unset -v arg_VERSION
         unset -v repo; readonly repo=kjanat/actionlint
         unset -v tempfile; tempfile=
         trap 'case ${tempfile?} in ("") ;; (*) command -p rm -- "${tempfile:?}"; esac' EXIT

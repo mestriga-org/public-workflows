@@ -18,6 +18,7 @@ runs:
         '[checkout]
         workers = 0
         [core]
+        autocrlf = input
         fsync = none
         protectHFS
         protectNTFS

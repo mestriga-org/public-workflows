@@ -25,29 +25,7 @@ jobs:
         - name: Configure git
           uses: $/.github/actions/git-configure
         - name: Configure pnpm
-          run: |-
-            set -Cfu
-            unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-            >>"${GITHUB_ENV:?}" command -p printf \
-            'PNPM_CONFIG_WORKSPACE_DIR=%s
-            ' "${PWD:?}"
-            CDPATH='' cd -- ~/.config/
-            command -p mkdir -p pnpm
-            # shellcheck disable=SC2016
-            >pnpm/config.yaml command -p printf %s\\n \
-            'bail: false
-            engineStrict: true
-            fetchRetryMaxtimeout: 10000
-            fetchTimeout: 15000
-            minimumReleaseAgeIgnoreMissingTime: false
-            minimumReleaseAgeStrict: true
-            modulesCacheMaxAge: 0
-            nodeOptions: ${NODE_OPTIONS}
-            packageImportMethod: hardlink
-            pmOnFail: error
-            shellEmulator: true
-            trustPolicy: no-downgrade
-            verifyDepsBeforeRun: error'
+          uses: $/.github/actions/pnpm-configure
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:

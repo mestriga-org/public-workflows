@@ -1,0 +1,29 @@
+name: Configure pnpm
+description: Set pnpm global configuration and environment variables
+runs:
+  using: composite
+  steps:
+    - shell: sh
+      run: |- # for v12.30.1
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        >>"${GITHUB_ENV:?}" command -p printf \
+        'PNPM_CONFIG_WORKSPACE_DIR=%s
+        ' "${GITHUB_WORKSPACE:?}"
+        CDPATH='' cd -- ~/.config/
+        command -p mkdir -p pnpm
+        # shellcheck disable=SC2016
+        >pnpm/config.yaml command -p printf %s\\n \
+        'bail: false
+        engineStrict: true
+        fetchRetryMaxtimeout: 10000
+        fetchTimeout: 15000
+        minimumReleaseAgeIgnoreMissingTime: false
+        minimumReleaseAgeStrict: true
+        modulesCacheMaxAge: 0
+        nodeOptions: ${NODE_OPTIONS}
+        packageImportMethod: hardlink
+        pmOnFail: error
+        shellEmulator: true
+        trustPolicy: no-downgrade
+        verifyDepsBeforeRun: error'

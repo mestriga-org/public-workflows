@@ -39,6 +39,8 @@ runs:
         threads
         [init]
         defaultBranch = main
+        [maintenance]
+        auto =
         [pack]
         threads = 0
         [protocol]

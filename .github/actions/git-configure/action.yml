@@ -21,6 +21,7 @@ runs:
         protectNTFS
         quotePath =
         safecrlf
+        useNanosec
         [credential]
         interactive = false
         [feature]

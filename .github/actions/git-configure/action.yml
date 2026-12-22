@@ -3,8 +3,11 @@ description: Set git global configuration and environment variables
 runs:
   using: composite
   steps:
+    # todo disable gc
+    # todo promisors acceptance
+    # todo autocrlf
     - shell: sh
-      run: |- # for git v2.54
+      run: |- # for git v2.56
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         >>"${GITHUB_ENV:?}" command -p printf \
@@ -18,6 +21,7 @@ runs:
         fsync = none
         protectHFS
         protectNTFS
+        safecrlf
         [credential]
         interactive = false
         [feature]
@@ -36,9 +40,23 @@ runs:
         defaultBranch = main
         [pack]
         threads = 0
+        [protocol]
+        allow = never
+        version = 2
+        [protocol "file"]
+        allow = user
+        [protocol "git"]
+        allow = user
+        [protocol "http"]
+        allow = user
+        [protocol "https"]
+        allow = always
+        [protocol "ssh"]
+        allow = always
         [safe]
         bareRepository = explicit
         [transfer]
+        credentialsInUrl = die
         unpackLimit = 1
         [worktree]
         useRelativePaths'

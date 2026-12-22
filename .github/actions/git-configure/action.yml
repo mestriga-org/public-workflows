@@ -60,6 +60,7 @@ runs:
         bareRepository = explicit
         [transfer]
         credentialsInUrl = die
+        connectivityCheck = auto
         unpackLimit = 1
         [worktree]
         useRelativePaths'

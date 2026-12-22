@@ -21,7 +21,7 @@ jobs:
           filter: blob:limit=100m
       - parallel:
           - name: Check whitespace attribute
-            # can diff tree setting attr-source
+            # can perform on tree with diff tree setting attr-source
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             run: |-
@@ -33,16 +33,17 @@ jobs:
             # can grep a tree and set attr-source
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
-            shell: bash
             run: |-
-              set -Cfu -o posix
+              set -Cfu
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-              command git grep --cached -qIP -e \\x00 -- || case $? in (1) exit 0;; (*) exit; esac
+              command git grep --cached -qIP -e \\x00 -- || case $? in (1) exit 0 ;; (*) exit; esac
               >&2 command -p echo Null byte in text file.
               exit 1
           - name: Check excludes
-            # exclude-standard is not available in ls-tree
-            # ignore patterns are never retrieved from trees
+            # cannot be performed on tree because:
+            # - exclude-standard is not available in ls-tree
+            # - ignore patterns are never retrieved from trees
+            # TODO: core.quotepath effect
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             shell: bash
@@ -52,12 +53,14 @@ jobs:
               shopt -s lastpipe
               exec git ls-files -ci --exclude-standard -- | {
                   unset -v -- path
-                  IFS= read -r path || case $? in (1) exit 0;; (*) exit; esac
+                  IFS= read -r path || case $? in (1) exit 0 ;; (*) exit; esac
                   >&2 command -p printf 'Ignored file: %s'\\n "${path:?}"
                   exit 1
               }
           - name: Check text attributes
-            # eolinfo is not available in ls-tree
+            # cannot be performed on a tree because:
+            # - eolinfo is not available in ls-tree
+            # todo effect of core.quotepath
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             shell: bash

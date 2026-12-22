@@ -42,4 +42,4 @@ runs:
         config: ${{ steps.config.outputs.result }}
         # persona: pedantic (TODO uncomment this)
         strict-collection: true
-        version: 1.32.0
+        version: 1.33.1

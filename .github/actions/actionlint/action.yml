@@ -21,7 +21,7 @@ runs:
       env:
         env:
         # renovate: datasource=github-releases depName=kjanat/actionlint versioning=semver extractVersion=^v(?<version>.*)$
-        arg_VERSION: v1.17.1
+        arg_VERSION: v1.17.0
         GH_TOKEN: ${{ github.token }}
       shell: sh
       run: |-

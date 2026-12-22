@@ -28,7 +28,8 @@ jobs:
               set -Cfu
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               unset -v parent; parent=$(command git hash-object -t tree -- /dev/null)
-              exec git -c core.whitespace=tabwidth=1,indent_with_nontab diff-index --cached --check "${parent:?}" --
+              exec git -c core.whitespace=tabwidth=1,indent_with_nontab \
+                  diff-index --cached --check "${parent:?}" --
           - name: Check diff attributes
             # can perform on tree with git grep by setting attr-source
             env:
@@ -36,7 +37,8 @@ jobs:
             run: |-
               set -Cfu
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-              command git grep --cached -qIP -e \\c@ -- || case $? in (1) exit 0 ;; (*) exit; esac
+              command git grep --cached -qIP -e \\c@ -- ||
+                  case $? in (1) exit 0 ;; (*) exit; esac
               >&2 command -p echo Null byte in text file.
               exit 1
           - name: Check excludes
@@ -50,7 +52,8 @@ jobs:
               set -Cfu -o posix
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               shopt -s lastpipe
-              exec git -c core.quotePath= ls-files -ci --exclude-standard -- | {
+              exec git -c core.quotePath= \
+                  ls-files -ci --exclude-standard -- | {
                   unset -v -- path
                   IFS= read -r path || case $? in (1) exit 0 ;; (*) exit; esac
                   >&2 command -p printf 'Ignored file: %s'\\n "${path:?}"
@@ -65,7 +68,8 @@ jobs:
               set -Cfu -o posix
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               shopt -s lastpipe
-              exec git -c core.quotePath= ls-files -c --format='.%(eolinfo:index)%x09.%(eolattr)%x09%(path)' -- | {
+              exec git -c core.quotePath= \
+                  ls-files -c --format='.%(eolinfo:index)%x09.%(eolattr)%x09%(path)' -- | {
                   unset -v -- info attr path
                   while :; do
                       IFS=$'\t' read -r -- info attr path || case $? in (1) break;; (*) exit; esac

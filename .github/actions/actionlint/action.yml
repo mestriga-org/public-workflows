@@ -40,12 +40,12 @@ runs:
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        >>"${GITHUB_OUTPUT:?}" command -p printf result=
         unset -v config
         for config in .github/actionlint.yaml .github/actionlint.yml; do
           if command -p [ -e "${config:?}" ]
           then break
           else case $? in (1) ;; (*) exit; esac
+          fi
           config=
         done
         case $config in ('')

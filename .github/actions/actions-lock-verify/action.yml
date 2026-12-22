@@ -6,17 +6,17 @@ runs:
     - name: Validate checkout
       env:
         GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
-      shell: bash
+      shell: sh
       run: |-
-        set -Cfu -o posix
+        set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        shopt -s lastpipe
-        <<'EOF' exec git sparse-checkout check-rules | {
+        unset -v paths
+        paths=$(
+          <<'EOF' exec git sparse-checkout check-rules
         .github
         EOF
-            unset -v path
-            IFS= read -r path
-        }
+        )
+        case ${paths:?} in esac
     - name: Install
       env:
         GH_TOKEN: ${{ github.token }}

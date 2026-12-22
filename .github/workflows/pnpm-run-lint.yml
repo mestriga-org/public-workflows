@@ -45,6 +45,7 @@ jobs:
             nodeOptions: ${NODE_OPTIONS}
             packageImportMethod: hardlink
             pmOnFail: error
+            shellEmulator: true
             trustPolicy: no-downgrade
             verifyDepsBeforeRun: error'
       - name: Checkout repository

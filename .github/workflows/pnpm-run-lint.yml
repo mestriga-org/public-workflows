@@ -63,7 +63,7 @@ jobs:
         with:
           require-lockfile: true
         env:
-          NODE_OPTIONS: ${{ env.NODE_OPTIONS  }} --tls-min-v1.2
+          NODE_OPTIONS: ${{ env.NODE_OPTIONS  }} --tls-min-v1.3
       - name: Pnpm config path
         run: |-
           set -Cfu

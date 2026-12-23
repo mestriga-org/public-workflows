@@ -12,7 +12,6 @@ jobs:
     runs-on: ubuntu-slim
     env:
       NODE_OPTIONS: >- # for v25.8
-        --no-addons
         --disable-proto=delete
         --force-context-aware
         --force-node-api-uncaught-exceptions-policy

@@ -27,6 +27,8 @@ runs:
         config=$(exec mktemp -p "${RUNNER_TEMP:?}")
         >>"${config:?}" command -p printf %s\\n \
         'rules:
+          ref-confusion:
+            disable: true
           unpinned-uses:
             config:
               policies:

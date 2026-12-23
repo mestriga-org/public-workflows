@@ -4,9 +4,7 @@ defaults: { run: { shell: sh } }
 permissions: { }
 jobs:
   workflow-lint:
-    permissions:
-      actions: read
-      contents: read
+    permissions: { contents: read }
     timeout-minutes: 1
     runs-on: ubuntu-slim
     steps:

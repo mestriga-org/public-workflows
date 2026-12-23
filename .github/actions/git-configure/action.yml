@@ -4,7 +4,7 @@ runs:
   using: composite
   steps:
     - shell: sh
-      run: |- # for git v2.56 on linux and macos
+      run: |- # for git v2.98 on linux and macos
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         >>"${GITHUB_ENV:?}" command -p printf \

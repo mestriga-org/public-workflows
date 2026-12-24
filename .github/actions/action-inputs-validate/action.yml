@@ -16,13 +16,18 @@ runs:
         INPUT_KEYS: ${{ toJson(inputs.keys) }}
       with:
         script: |-
-          const inputs = JSON.parse(core.getInput('inputs', { required: true }))
-          if (typeof inputs !== 'object') throw new TypeError()
-          if (!new Set(['context', 'keys']).isSupersetOf(
-            new Map(Object.entries(inputs))
-          )) throw new TypeError('error1')
-          const obj = JSON.parse(core.getInput('context', { required: true }))
-          if (typeof obj !== 'object') throw new TypeError()
-          if (!new Set(
-            JSON.parse(core.getMultilineInput('keys', { required: true }))
-          ).isSupersetOf(new Map(Object.entries(obj)))) throw new TypeError('error2')
+          for (const key of Object.keys(
+            JSON.parse(core.getInput('inputs', { required: true }))
+          ))
+            switch (key) {
+              case 'context':
+              case 'keys':
+                break;
+              default:
+                throw new TypeError()
+            }
+          var set = new Set(JSON.parse(core.getMultilineInput('keys', { required: true })))
+          for (const key of Object.keys(
+            JSON.parse(core.getInput('context', { required: true }))
+          ))
+            if (!set.has(key)) throw new TypeError()

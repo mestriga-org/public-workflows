@@ -16,7 +16,7 @@ runs:
         script: |-
           const inputs = JSON.parse(core.getInput('inputs', { required: true }))
           if (typeof inputs !== 'object') throw new TypeError()
-          const { inputContext:  context, inputKeys : keys, ...rest } = inputs
+          const { context: inputContext, keys: inputKeys, ...rest } = inputs
           if (Object.keys(rest).length) throw new TypeError()
           process.env.INPUT_CONTEXT = inputContext
           process.env.INPUT_KEYS = inputKeys

@@ -21,7 +21,9 @@ runs:
           process.env.INPUT_KEYS = input_keys
           var obj = JSON.parse(core.getInput('context', { required: true }))
           if (typeof obj !== 'object') throw new TypeError()
-          var set = new Set(core.getMultilineInput('keys', { required: true }))
+          var set = new Set(
+            core.getInput('keys', { required: true }).split(/\s/).filter(x => x !== '')
+          )
           for (const key of Object.keys(obj))
             if (!set.has(key))
               throw new TypeError(key)

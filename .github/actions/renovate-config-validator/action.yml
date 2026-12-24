@@ -12,9 +12,7 @@ runs:
       uses: $/.github/actions/action-inputs-validate
       with:
         context: ${{ toJson(inputs) }}
-        keys: |-
-          no-global
-          files
+        keys: no-global files
     - name: Prepare args
       id: args
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]

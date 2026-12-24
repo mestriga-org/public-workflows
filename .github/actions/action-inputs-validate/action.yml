@@ -28,7 +28,7 @@ runs:
             }
           var obj = JSON.parse(core.getInput('context', { required: true }))
           if (typeof obj !== 'object') throw new TypeError()
-          var set = new Set(JSON.parse(core.getMultilineInput('keys', { required: true })))
+          var set = new Set(core.getMultilineInput('keys', { required: true }))
           for (const key of Object.keys(obj)) {
             core.warning(key)
             if (!set.has(key))

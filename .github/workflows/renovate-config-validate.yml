@@ -30,8 +30,4 @@ jobs:
             /package.json
             !*/
       - name: Validate Renovate configuration
-        uses: docker://renovate/renovate:45.44.5@sha256:cd8c4b60e1fd612ad9d571919d31b55c8c628c1535fb3bd3801a8a105cf25d51
-        with:
-          # https://github.com/renovatebot/renovate/blob/42.42.0/lib/config-validator.ts
-          entrypoint: renovate-config-validator
-          args: --strict --
+        uses: $/.github/actions/renovate-config-validator

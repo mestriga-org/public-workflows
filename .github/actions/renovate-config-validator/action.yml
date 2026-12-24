@@ -1,10 +1,26 @@
-name: Validate Renovate configuration
-description:
+name: Renovate config validator
+description: Validates renovate configuration files
+inputs:
+  no-global:
+    default: false
+  files:
+    default:
 runs:
   using: composite
   steps:
+    - name: Validate inputs
+      id: inputs
+      uses: actions/github-script@v9.0.0
+      env:
+        INPUT_NO-GLOBAL: ${{ inputs.no-global }}
+        INPUT_FILES: ${{ inputs.files }}
+      with:
+        github-token:
+        script: |-
+          core.setOutput('no-global', core.getBooleanInput('no-global', { required: true }))
+          core.setOutput('files', core.getMultilineInput('files'))
     - name: Validate
       uses: docker://renovate/renovate:45.44.5@sha256:cd8c4b60e1fd612ad9d571919d31b55c8c628c1535fb3bd3801a8a105cf25d51
       with:
         entrypoint: renovate-config-validator
-        args: --strict -- org-inherited-config.json
+        args: --strict ${{ case(fromJson(steps.inputs.outputs.no-global), '--no-global', '') }} --

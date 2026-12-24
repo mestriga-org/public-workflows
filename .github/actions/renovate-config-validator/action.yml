@@ -8,19 +8,23 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      id: inputs
+    - name: Prepare args
+      id: args
       uses: actions/github-script@v9.0.0
       env:
         INPUT_NO-GLOBAL: ${{ inputs.no-global }}
         INPUT_FILES: ${{ inputs.files }}
       with:
         github-token:
+        result-encoding: string
         script: |-
-          core.setOutput('no-global', core.getBooleanInput('no-global', { required: true }))
-          core.setOutput('files', core.getMultilineInput('files'))
+          return `${
+            core.getBooleanInput('no-global', { required: true })) ? '--no-global' : ''
+          } --${
+            core.getMultilineInput('files').map(x => ' "' + x.replace(/(\\*)("|$)/ '$1$1"$2')).join('')
+          }`
     - name: Validate
       uses: docker://renovate/renovate:45.44.5@sha256:cd8c4b60e1fd612ad9d571919d31b55c8c628c1535fb3bd3801a8a105cf25d51
       with:
         entrypoint: renovate-config-validator
-        args: --strict ${{ case(fromJson(steps.inputs.outputs.no-global), '--no-global', '') }} --
+        args: --strict ${{ steps.args.outputs.result }}

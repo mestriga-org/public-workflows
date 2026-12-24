@@ -20,9 +20,8 @@ jobs:
           sparse-checkout: |-
             /org-inherited-config.json
             !*/
-      - name: Validate org-inherited-config.json
-        uses: docker://renovate/renovate:45.44.5@sha256:cd8c4b60e1fd612ad9d571919d31b55c8c628c1535fb3bd3801a8a105cf25d51
+      - name: Validate Renovate configuration
+        uses: $/.github/actions/renovate-config-validator
         with:
-          entrypoint: renovate-config-validator
-          # "" is ", \ is itself, \\" is | then delimiter
-          args: --strict -- "org-inherited\" config.json"
+          files:
+            org-inherited-config.json

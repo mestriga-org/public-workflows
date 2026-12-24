@@ -18,9 +18,9 @@ runs:
         result-encoding: string
         script: |-
           return `${
-            core.getBooleanInput('no-global', { required: true })) ? '--no-global' : ''
+            core.getBooleanInput('no-global', { required: true }) ? '--no-global' : ''
           } --${
-            core.getMultilineInput('files').map(x => ' "' + x.replace(/(\\*)("|$)/ '$1$1"$2')).join('')
+            core.getMultilineInput('files').map(arg => ' "' + arg.replace(/(\\*)("|$)/ '$1$1"$2')).join('')
           }`
     - name: Validate
       uses: docker://renovate/renovate:45.44.5@sha256:cd8c4b60e1fd612ad9d571919d31b55c8c628c1535fb3bd3801a8a105cf25d51

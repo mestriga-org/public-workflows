@@ -16,6 +16,7 @@ runs:
         script: |-
           const dbg = core.getInput('inputs', { required: true })
           console.log(dbg)
+          return
           const inputs = JSON.parse(core.getInput('inputs', { required: true }))
           if (typeof inputs !== 'object') throw new TypeError()
           const { context: inputContext, keys: inputKeys, ...rest } = inputs

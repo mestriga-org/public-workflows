@@ -12,8 +12,6 @@ runs:
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       env:
         INPUT_INPUTS: ${{ toJson(inputs) }}
-        INPUT_CONTEXT: ${{ inputs.context }}
-        INPUT_KEYS: ${{ inputs.keys }}
       with:
         script: |-
           var inputs = JSON.parse(core.getInput('inputs', { required: true }))
@@ -25,7 +23,9 @@ runs:
               default:
                 throw new TypeError()
             }
-          var obj = JSON.parse(inputs.context)
+          process.env.INPUT_CONTEXT = inputs.context
+          process.env.INPUT_KEYS = inputs.keys
+          var obj = JSON.parse(core.getInput('context', { required: true }))
           if (typeof obj !== 'object') throw new TypeError()
           var set = new Set(core.getMultilineInput('keys', { required: true }))
           for (const key of Object.keys(obj))

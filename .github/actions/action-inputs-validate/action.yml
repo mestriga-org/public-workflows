@@ -15,7 +15,7 @@ runs:
       with:
         script: |-
           var inputs = JSON.parse(core.getInput('inputs', { required: true }))
-          const { context: input_context, keys: input_keys, ..rest } = inputs
+          const { context: input_context, keys: input_keys, ...rest } = inputs
           if (Object.keys(rest).length !== 0) throw new TypeError()
           process.env.INPUT_CONTEXT = input_context
           process.env.INPUT_KEYS = input_keys

@@ -26,7 +26,6 @@ jobs:
         run: |-
           set -Cfu
           unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-          unset -f lf; lf=$(command -p printf \\n.); readonly lf=${lf%?}
           set +f; set -f -- presets/*.json
           {
               command -p echo result'<<'EOF
@@ -34,7 +33,8 @@ jobs:
                   case $# in (0) break; esac
                   if command -p [ -f "${1:?}" ]
                   then
-                    case ${1:?} in (*"$lf"*) command -p false; esac
+                    case ${1:?} in (*'
+          '*) command -p false; esac
                     command -p printf %s\\n "${1:?}"
                   else
                     case $? in (1) ;; (*) exit; esac

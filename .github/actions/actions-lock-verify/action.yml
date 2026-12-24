@@ -1,5 +1,5 @@
 name: Verify actions lock
-description: Verify GitHub action pins
+description: Verify GitHub Actions dependency lockfile
 runs:
   using: composite
   steps:

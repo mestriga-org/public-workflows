@@ -1,0 +1,33 @@
+name: Get GitHub ID token
+description: Gets a GitHub OIDC ID token
+inputs:
+  audience:
+    required: true
+outputs:
+  token:
+    value: ${{ steps.id-token.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      uses: $/.github/actions/action-inputs-validate
+      with:
+        context: ${{ toJson(inputs) }}
+        keys: audience
+    - name: Get GitHub ID token
+      id: id-token
+      uses: actions/github-script@v9.0.0
+      env:
+        INPUT_AUDIENCE: ${{ inputs.audience }}
+      with:
+        result-encoding: string
+        script: |-
+          const token = await core.getIDToken(
+            core.getInput('audience', { required: true })
+          )
+          if (typeof token !== 'string') throw new TypeError()
+          const index = token.lastIndexOf('.')
+          if (index === -1) throw new TypeError()
+          // mask the token signature (whole token already masked by `getIDToken`)
+          core.setSecret(token.substring(token.lastIndexOf('.') + 1))
+          return token

@@ -4,7 +4,7 @@ inputs:
   context:
     required: true
   keys:
-    default:
+    required: true
 runs:
   using: composite
   steps:
@@ -15,16 +15,10 @@ runs:
       with:
         script: |-
           var inputs = JSON.parse(core.getInput('inputs', { required: true }))
-          for (const key of Object.keys(inputs))
-            switch (key) {
-              case 'context':
-              case 'keys':
-                break;
-              default:
-                throw new TypeError()
-            }
-          process.env.INPUT_CONTEXT = inputs.context
-          process.env.INPUT_KEYS = inputs.keys
+          const { context: input_context, keys: input_keys, ..rest } = inputs
+          if (Object.keys(rest).length !== 0) throw new TypeError()
+          process.env.INPUT_CONTEXT = input_context
+          process.env.INPUT_KEYS = input_keys
           var obj = JSON.parse(core.getInput('context', { required: true }))
           if (typeof obj !== 'object') throw new TypeError()
           var set = new Set(core.getMultilineInput('keys', { required: true }))

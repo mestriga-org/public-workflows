@@ -1,0 +1,26 @@
+name: Renovate config validator
+description: Validates renovate configuration files
+inputs:
+  context:
+    required: true
+  keys:
+    default:
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
+      env:
+        INPUT_INPUTS: ${{ toJson(inputs) }}
+      with:
+        script: |-
+          const inputs = JSON.parse(core.getInput('inputs', { required: true }))
+          if (typeof inputs !== 'object') throw new TypeError()
+          const { context, keys, ...rest } = inputs
+          if (Object.keys(rest).length) throw new TypeError()
+          process.env.INPUT_CONTEXT = context
+          process.env.INPUT_KEYS = keys
+          const keys = JSON.parse(core.getMultilineInput('context', { required: true }))
+          const context = JSON.parse(core.getInput('context', { required: true }))
+          if (typeof context !== 'object') throw new TypeError()
+          if (!new Set(keys).isSupersetOf(context)) throw new TypeError()

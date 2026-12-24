@@ -16,11 +16,12 @@ runs:
         script: |-
           const inputs = JSON.parse(core.getInput('inputs', { required: true }))
           if (typeof inputs !== 'object') throw new TypeError()
-          const { context, keys, ...rest } = inputs
+          const { inputContext:  context, inputKeys : keys, ...rest } = inputs
           if (Object.keys(rest).length) throw new TypeError()
-          process.env.INPUT_CONTEXT = context
-          process.env.INPUT_KEYS = keys
-          const keys = JSON.parse(core.getMultilineInput('keys', { required: true }))
+          process.env.INPUT_CONTEXT = inputContext
+          process.env.INPUT_KEYS = inputKeys
           const map = JSON.parse(core.getInput('context', { required: true }))
           if (typeof map !== 'object') throw new TypeError()
-          if (!new Set(keys).isSupersetOf(map)) throw new TypeError()
+          if (!new Set(
+            JSON.parse(core.getMultilineInput('keys', { required: true }))
+          ).isSupersetOf(map)) throw new TypeError()

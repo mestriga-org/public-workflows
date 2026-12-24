@@ -28,7 +28,7 @@ jobs:
           unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
           set +f; set -f -- presets/*.json
           {
-              command -p echo result'<<'EOF
+              command -p echo 'result<<EOF'
               while :; do
                   case $# in (0) break; esac
                   if command -p [ -f "${1:?}" ]

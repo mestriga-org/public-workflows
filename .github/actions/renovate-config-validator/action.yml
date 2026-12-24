@@ -17,9 +17,10 @@ runs:
       with:
         result-encoding: string
         script: |-
+          // https://learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments
           return `${
-            core.getBooleanInput('no-global', { required: true }) ? '--no-global' : ''
-          } --${
+            core.getBooleanInput('no-global', { required: true }) ? '--no-global ' : ''
+          }--${
             core.getMultilineInput('files').map(arg => ' "' + arg.replace(/(\\*)("|$)/, '$1$1"$2')).join('')
           }`
     - name: Validate

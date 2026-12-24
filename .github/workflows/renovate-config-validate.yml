@@ -29,5 +29,5 @@ jobs:
             /.renovaterc.json5
             /package.json
             !*/
-      - name: Validate Renovate configuration
+      - name: Validate Renovate repository configuration
         uses: $/.github/actions/renovate-config-validator

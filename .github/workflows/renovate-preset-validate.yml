@@ -22,25 +22,31 @@ jobs:
             /presets/*.json
             !*/
       - name: List presets
-        id: list-presets
-        shell: bash
+        id: presets
         run: |-
-          set -Cfu -o posix -- presets/*.json
+          set -Cfu
           unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+          unset -f lf; lf=$(command -p printf \\n.); readonly lf=${lf%?}
+          set +f; set -f -- presets/*.json
           {
-              command -p printf result=
+              command -p echo result'<<'EOF
               while :; do
                   case $# in (0) break; esac
-                  command -p [ -f "${1:?}" ] || case $? in (1) continue ;; (*) exit; esac
-                  case ${1:?} in (*[\"$'\n']*) command -p false; esac
-                  command -p printf ' "%s"' "${1:?}"
+                  if command -p [ -f "${1:?}" ]
+                  then
+                    case ${1:?} in (*"$lf"*) command -p false; esac
+                    command -p printf %s\\n "${1:?}"
+                  else
+                    case $? in (1) ;; (*) exit; esac
+                  fi
                   shift
               done
-              command -p echo
-          }>>"$GITHUB_OUTPUT"
-      - name: Validate Renovate presets
-        uses: docker://renovate/renovate:45.44.5@sha256:cd8c4b60e1fd612ad9d571919d31b55c8c628c1535fb3bd3801a8a105cf25d51
+              command -p echo EOF
+          } >>"$GITHUB_OUTPUT"
+      - name: Validate Renovate inherited configuration
+        uses: $/.github/actions/renovate-config-validator
         with:
-          entrypoint: renovate-config-validator
-          # cannot be single quoted
-          args: --strict --no-global -- default.json${{ steps.list-presets.outputs.result }}
+          no-global: true
+          files: |-
+            default.json
+            ${{ steps.presets.outputs.result }}

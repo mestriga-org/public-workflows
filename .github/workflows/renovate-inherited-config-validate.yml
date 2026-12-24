@@ -20,8 +20,7 @@ jobs:
           sparse-checkout: |-
             /org-inherited-config.json
             !*/
-      - name: Validate Renovate configuration
+      - name: Validate Renovate inherited configuration
         uses: $/.github/actions/renovate-config-validator
         with:
-          files:
-            org-inherited-config.json
+          files: org-inherited-config.json

@@ -12,19 +12,17 @@ runs:
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       env:
         INPUT_INPUTS: ${{ toJson(inputs) }}
+        INPUT_CONTEXT: ${{ toJson(inputs.context) }}
+        INPUT_KEYS: ${{ toJson(inputs.keys) }}
       with:
         script: |-
-          const dbg = core.getInput('inputs', { required: true })
-          console.log(dbg)
           const inputs = JSON.parse(core.getInput('inputs', { required: true }))
-          return
           if (typeof inputs !== 'object') throw new TypeError()
-          const { context: inputContext, keys: inputKeys, ...rest } = inputs
-          if (Object.keys(rest).length) throw new TypeError()
-          process.env.INPUT_CONTEXT = inputContext
-          process.env.INPUT_KEYS = inputKeys
-          const map = JSON.parse(core.getInput('context', { required: true }))
-          if (typeof map !== 'object') throw new TypeError()
+          if (!new Set(['context', 'keys']).isSupersetOf(
+            new Map(Object.entries(inputs))
+          )) throw new TypeError()
+          const obj = JSON.parse(core.getInput('context', { required: true }))
+          if (typeof obj !== 'object') throw new TypeError()
           if (!new Set(
             JSON.parse(core.getMultilineInput('keys', { required: true }))
-          ).isSupersetOf(map)) throw new TypeError()
+          ).isSupersetOf(new Map(Object.entries(obj)))) throw new TypeError()

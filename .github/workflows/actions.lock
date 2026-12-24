@@ -15,6 +15,7 @@ workflows:
         - 'actions/github-script@v9.0.0'
     '.github/workflows/renovate-inherited-config-validate.yml':
         - 'actions/checkout@v7.0.1'
+        - 'actions/github-script@v9.0.0'
     '.github/workflows/renovate-preset-validate.yml':
         - 'actions/checkout@v7.0.1'
     '.github/workflows/renovate-status-check.yml':

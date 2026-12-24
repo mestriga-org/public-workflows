@@ -3,7 +3,12 @@ description: Set git global configuration and environment variables
 runs:
   using: composite
   steps:
-    - shell: sh
+    - name: Validate inputs
+      if: toJSON(inputs) != '{}'
+      shell: sh
+      run: exit 1
+    - name: Configure
+      shell: sh
       run: |- # for git v2.98 on linux and macos
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL

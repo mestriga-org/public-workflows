@@ -3,6 +3,10 @@ description: Verify GitHub Actions dependency lockfile
 runs:
   using: composite
   steps:
+    - name: Validate inputs
+      if: toJSON(inputs) != '{}'
+      shell: sh
+      run: exit 1
     - name: Validate checkout
       env:
         GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true

@@ -3,7 +3,12 @@ description: Set pnpm global configuration and environment variables
 runs:
   using: composite
   steps:
-    - shell: sh
+    - name: Validate inputs
+      if: toJSON(inputs) != '{}'
+      shell: sh
+      run: exit 1
+    - name: Configure
+      shell: sh
       run: |- # for v12.30.1
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL

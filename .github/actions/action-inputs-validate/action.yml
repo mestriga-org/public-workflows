@@ -16,9 +16,8 @@ runs:
         INPUT_KEYS: ${{ inputs.keys }}
       with:
         script: |-
-          for (const key of Object.keys(
-            JSON.parse(core.getInput('inputs', { required: true }))
-          ))
+          var inputs = JSON.parse(core.getInput('inputs', { required: true }))
+          for (const key of Object.keys(inputs))
             switch (key) {
               case 'context':
               case 'keys':
@@ -26,11 +25,9 @@ runs:
               default:
                 throw new TypeError()
             }
-          var obj = JSON.parse(core.getInput('context', { required: true }))
+          var obj = JSON.parse(inputs.context)
           if (typeof obj !== 'object') throw new TypeError()
           var set = new Set(core.getMultilineInput('keys', { required: true }))
-          for (const key of Object.keys(obj)) {
-            core.warning(key)
+          for (const key of Object.keys(obj))
             if (!set.has(key))
               throw new TypeError(key)
-          }

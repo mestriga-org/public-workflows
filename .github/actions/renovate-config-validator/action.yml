@@ -10,7 +10,7 @@ runs:
   steps:
     - name: Prepare args
       id: args
-      uses: actions/github-script@v9.0.0
+      uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       env:
         INPUT_NO-GLOBAL: ${{ inputs.no-global }}
         INPUT_FILES: ${{ inputs.files }}

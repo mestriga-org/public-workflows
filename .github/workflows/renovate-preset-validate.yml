@@ -43,7 +43,7 @@ jobs:
               done
               command -p echo EOF
           } >>"$GITHUB_OUTPUT"
-      - name: Validate Renovate inherited configuration
+      - name: Validate Renovate presets
         uses: $/.github/actions/renovate-config-validator
         with:
           no-global: true

@@ -16,7 +16,7 @@ runs:
         script: |-
           const inputs = JSON.parse(core.getInput('inputs', { required: true }))
           if (typeof inputs !== 'object') throw new TypeError()
-          const { 'no-global', files, ...rest } = user;
+          const { 'no-global', files, ...rest } = inputs
           if (Object.keys(rest).length) throw new TypeError()
     - name: Prepare args
       id: args

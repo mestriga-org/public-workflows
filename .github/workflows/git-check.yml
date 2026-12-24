@@ -73,9 +73,9 @@ jobs:
                   unset -v -- info attr path
                   while :; do
                       IFS=$'\t' read -r -- info attr path || case $? in (1) break;; (*) exit; esac
-                      info=${info#.}
+                      info=${info#?}
                       case $info in ('') continue; esac
-                      attr=${attr#.}
+                      attr=${attr#?}
                       case $attr in (-text) continue; esac
                       case ${info:?} in
                           (lf|none) continue

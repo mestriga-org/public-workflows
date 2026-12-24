@@ -30,4 +30,4 @@ runs:
           for (const key of Object.keys(
             JSON.parse(core.getInput('context', { required: true }))
           ))
-            if (!set.has(key)) throw new TypeError()
+            if (!set.has(key)) throw new TypeError(key)

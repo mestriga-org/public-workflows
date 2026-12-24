@@ -8,6 +8,16 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Validate inputs
+      uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
+      env:
+        INPUT_INPUTS: ${{ toJson(inputs) }}
+      with:
+        script: |-
+          const inputs = JSON.parse(core.getInput('inputs', { required: true }))
+          if (typeof inputs !== 'object') throw new TypeError()
+          const { 'no-global', files, ...rest } = user;
+          if (Object.keys(rest).length) throw new TypeError()
     - name: Prepare args
       id: args
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]

@@ -15,7 +15,6 @@ runs:
         INPUT_NO-GLOBAL: ${{ inputs.no-global }}
         INPUT_FILES: ${{ inputs.files }}
       with:
-        github-token: ''
         result-encoding: string
         script: |-
           return `${

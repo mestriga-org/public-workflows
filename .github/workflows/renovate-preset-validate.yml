@@ -36,9 +36,9 @@ jobs:
                   case $# in (0) break; esac
                   if command -p [ -f "${1:?}" ]
                   then
-                    case ${1:?} in (*'
+                    case ${1:?} in (*"$delim"*|*'
           '*) command -p false; esac
-                    command -p printf %s\\n "${1:?}"
+                    command -p printf '%s\n' "${1:?}"
                   else
                     case $? in (1) ;; (*) exit; esac
                   fi

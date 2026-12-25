@@ -11,10 +11,17 @@ runs:
       run: |- # for git v2.98 on linux and macos
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        >>"${GITHUB_ENV:?}" command -p printf \
-        'GIT_CEILING_DIRECTORIES=%s/..
-        GIT_TERMINAL_PROMPT=false
-        ' "${GITHUB_WORKSPACE:?}"
+        export_variable() {
+          case $# in (2) ;; (*) command -p false; esac
+          local delim
+          unset -v delim
+          </proc/sys/kernel/random/uuid IFS= read -r delim
+          delim=ghadelimiter_$delim
+          case {2:?} in (*"$delim"*) command -p false; esac
+          >>"${GITHUB_ENV:?}" command -p printf '%s<<%s\n%s\n%s\n' "{1:?}" "$delim" "{2:?}" "$delim"
+        }
+        export_variable GIT_TERMINAL_PROMPT false
+        export_variable GIT_CEILING_DIRECTORIES "${GITHUB_WORKSPACE:?}/.."
         >~/.gitconfig command -p printf %s\\n \
         '[checkout]
         workers = 0

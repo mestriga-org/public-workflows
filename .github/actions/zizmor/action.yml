@@ -26,11 +26,10 @@ runs:
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        case "${RUNNER_TEMP:?}" in (*'
-        '*) command -p false; esac
         unset -v delim
         </proc/sys/kernel/random/uuid IFS= read -r delim
         delim=ghadelimiter_$delim
+        case ${RUNNER_TEMP:?} in (*"$delim"*) command -p false; esac
         {
           command -p printf 'result<<%s\n' "$delim"
           exec mktemp -p "${RUNNER_TEMP:?}"

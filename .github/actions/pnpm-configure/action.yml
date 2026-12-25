@@ -17,8 +17,8 @@ runs:
           unset -v delim
           </proc/sys/kernel/random/uuid IFS= read -r delim
           delim=ghadelimiter_$delim
-          case {2:?} in (*"$delim"*) command -p false; esac
-          >>"${GITHUB_ENV:?}" command -p printf '%s<<%s\n%s\n%s\n' "{1:?}" "$delim" "{2:?}" "$delim"
+          case ${2:?} in (*"$delim"*) command -p false; esac
+          >>"${GITHUB_ENV:?}" command -p printf '%s<<%s\n%s\n%s\n' "${1:?}" "$delim" "${2:?}" "$delim"
         }
         export_variable PNPM_CONFIG_WORKSPACE_DIR "${GITHUB_WORKSPACE:?}"
         CDPATH='' cd -- ~/.config/

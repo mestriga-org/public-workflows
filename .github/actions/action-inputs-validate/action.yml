@@ -14,7 +14,11 @@ runs:
         INPUT_INPUTS: ${{ toJson(inputs) }}
       with:
         script: |-
+          const [assert, { TextDecoder }, { createHash }] = await Promise.all(
+            [import('node:assert/strict'), import('node:util'), import('node:crypto')]
+          )
           var inputs = JSON.parse(core.getInput('inputs', { required: true }))
+          assert.equal(typeof inputs, 'object')
           const { context: input_context, keys: input_keys, ...rest } = inputs
           if (Object.keys(rest).length !== 0) throw new TypeError()
           process.env.INPUT_CONTEXT = input_context
@@ -24,6 +28,4 @@ runs:
           var set = new Set(
             core.getInput('keys', { required: true }).split(/\s/).filter(x => x !== '')
           )
-          for (const key of Object.keys(obj))
-            if (!set.has(key))
-              throw new TypeError(key)
+          for (const key of Object.keys(obj)) if (!set.has(key)) throw new TypeError()

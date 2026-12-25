@@ -22,12 +22,12 @@ runs:
       with:
         result-encoding: string
         script: |-
+          const assert = await import('node:assert/strict')
           const token = await core.getIDToken(
             core.getInput('audience', { required: true })
           )
-          if (typeof token !== 'string') throw new TypeError()
+          assert.equal(typeof token, 'string')
           const index = token.lastIndexOf('.')
-          if (index === -1) throw new TypeError()
-          // mask the token signature (whole token already masked by `getIDToken`)
+          assert.notEqual(index, -1)
           core.setSecret(token.substring(token.lastIndexOf('.') + 1))
           return token

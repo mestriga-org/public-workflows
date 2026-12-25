@@ -15,7 +15,7 @@ jobs:
     permissions: { statuses: read }
     uses: $/.github/workflows/renovate-status-check.yml
   workflow-lint:
-    permissions: { contents: read }
+    permissions: { contents: read, id-token: write }
     uses: $/.github/workflows/workflow-lint.yml
   ci:
     if: (!cancelled())

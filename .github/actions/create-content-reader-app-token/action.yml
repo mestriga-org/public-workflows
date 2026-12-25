@@ -6,6 +6,10 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Validate inputs
+      if: toJSON(inputs) != '{}'
+      shell: sh
+      run: exit 1
     - name: Create Azure CLI
       id: azure-cli
       uses: $/.github/actions/create-azure-cli

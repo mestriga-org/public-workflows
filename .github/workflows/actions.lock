@@ -23,6 +23,7 @@ workflows:
         - 'actions/github-script@v9.0.0'
     '.github/workflows/workflow-lint.yml':
         - 'actions/checkout@v7.0.1'
+        - 'actions/github-script@v9.0.0'
         - 'zizmorcore/zizmor-action@v0.9.2'
 dependencies:
     'actions/checkout@v7.0.1':

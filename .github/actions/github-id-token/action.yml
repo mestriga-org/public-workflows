@@ -1,4 +1,4 @@
-name: Get GitHub ID token
+name: github-id-token
 description: Gets a GitHub OIDC ID token
 inputs:
   audience:
@@ -21,6 +21,7 @@ runs:
         INPUT_AUDIENCE: ${{ inputs.audience }}
       with:
         result-encoding: string
+        retries: 3
         script: |-
           const assert = await import('node:assert/strict')
           const token = await core.getIDToken(

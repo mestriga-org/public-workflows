@@ -21,12 +21,13 @@ jobs:
         uses: $/.github/actions/create-content-reader-app-token
       - parallel:
         - name: Verify actions lock
-          uses: $/.github/actions/actions-lock-verify
+          uses: $/.github/actions/gh-actions-lock-verify
         - name: Actionlint
           uses: $/.github/actions/actionlint
         - name: Zizmor
           uses: $/.github/actions/zizmor
       - name: Revoke
+        if: success() || steps.token.outputs.token
         uses: $/.github/actions/revoke-github-app-installation-token
         with:
           token: ${{ steps.token.outputs.token }}

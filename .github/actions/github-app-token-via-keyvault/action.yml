@@ -1,4 +1,4 @@
-name: Create GitHub App token using Azure Key Vault
+name: github-app-token-via-keyvault
 description:
   Create GitHub App token using Azure Key Vault, for an already logged-in Azure CLI configuration directory.
   For az cli v2.91.0.

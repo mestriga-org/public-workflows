@@ -8,8 +8,7 @@ runs:
   steps:
     - name: Validate inputs
       if: toJSON(inputs) != '{}'
-      shell: sh
-      run: exit 1
+      uses: $/.github/actions/failure
     - name: Create Azure CLI
       id: azure-cli
       uses: $/.github/actions/create-azure-cli
@@ -18,14 +17,14 @@ runs:
         tenant-id: da67be85-db68-44ca-866c-08e3d9fad026
     - name: Create GitHub App token
       id: app-token
-      uses: $/.github/actions/create-github-app-token
+      uses: $/.github/actions/github-app-token-via-keyvault
       with:
         app-client-id: Iv23li7pdRNQpTdqI3Dr
         azure-config-dir: ${{ steps.azure-cli.outputs.config-dir }}
         azure-key-name: Iv23li7pdRNQpTdqI3Dr
         azure-key-vault-name: kv-yi4gftih5as4u
     - name: Remove Azure CLI
-      if: always() && steps.azure-cli.outputs.config-dir
+      if: success() || steps.azure-cli.outputs.config-dir
       uses: $/.github/actions/remove-azure-cli
       with:
         config-dir: ${{ steps.azure-cli.outputs.config-dir }}

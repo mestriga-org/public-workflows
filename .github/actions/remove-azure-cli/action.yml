@@ -1,6 +1,5 @@
-name: Remove Azure CLI
-description: |
-  Removes an existing Azure CLI configuration directory.
+name: remove-azure-cli
+description: Removes temporary Azure CLI configuration directory
 inputs:
   config-dir:
     required: true

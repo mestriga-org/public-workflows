@@ -1,0 +1,8 @@
+name: failure
+description: Fail
+runs:
+  using: composite
+  steps:
+    - name: Fail
+      shell: sh
+      run: exit 1

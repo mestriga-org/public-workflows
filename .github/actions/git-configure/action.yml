@@ -1,12 +1,11 @@
-name: Configure git
+name: git-configure
 description: Set git global configuration and environment variables
 runs:
   using: composite
   steps:
     - name: Validate inputs
       if: toJSON(inputs) != '{}'
-      shell: sh
-      run: exit 1
+      uses: $/.github/actions/failure
     - name: Configure
       shell: sh
       run: |- # for git v2.98 on linux and macos

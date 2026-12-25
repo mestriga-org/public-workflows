@@ -1,4 +1,4 @@
-name: Renovate config validator
+name: renovate-config-validator
 description: Validates renovate configuration files
 inputs:
   no-global:

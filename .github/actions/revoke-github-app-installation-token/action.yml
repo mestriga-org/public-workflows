@@ -1,6 +1,5 @@
-name: Create GitHub App installation token
-description:
-  Revokes the provided GitHub App installation token.
+name: revoke-github-app-installation-token
+description: Revoke a GitHub App installation token.
 inputs:
   token:
     required: true
@@ -19,4 +18,5 @@ runs:
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       with:
         github-token: ${{ inputs.token }} # fails if value is empty
+        retries: 3
         script: await octokit.rest.apps.revokeInstallationAccessToken()

@@ -1,5 +1,5 @@
-name: Renovate config validator
-description: Validates renovate configuration files
+name: action-inputs-validate
+description: Validate action inputs for unknown keys
 inputs:
   context:
     required: true
@@ -20,12 +20,12 @@ runs:
           var inputs = JSON.parse(core.getInput('inputs', { required: true }))
           assert.equal(typeof inputs, 'object')
           const { context: input_context, keys: input_keys, ...rest } = inputs
-          if (Object.keys(rest).length !== 0) throw new TypeError()
+          assert.equal(Object.keys(rest).length, 0)
           process.env.INPUT_CONTEXT = input_context
           process.env.INPUT_KEYS = input_keys
           var obj = JSON.parse(core.getInput('context', { required: true }))
-          if (typeof obj !== 'object') throw new TypeError()
+          assert.equal(typeof obj, 'object')
           var set = new Set(
             core.getInput('keys', { required: true }).split(/\s/).filter(x => x !== '')
           )
-          for (const key of Object.keys(obj)) if (!set.has(key)) throw new TypeError()
+          for (const key of Object.keys(obj)) assert(set.has(key))

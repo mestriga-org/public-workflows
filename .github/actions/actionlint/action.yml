@@ -1,12 +1,11 @@
-name: Actionlint
-description: Check workflows with actionlint
+name: actionlint
+description: Static check GHA workflow files with actionlint
 runs:
   using: composite
   steps:
     - name: Validate inputs
       if: toJSON(inputs) != '{}'
-      shell: sh
-      run: exit 1
+      uses: $/.github/actions/failure
     - name: Validate checkout
       env:
         GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true

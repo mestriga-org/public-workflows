@@ -1,6 +1,5 @@
-name: Create GitHub App installation token
-description:
-  Creates a GitHub App installation token scoped to the context repository.
+name: create-github-app-installation-token
+description: Create a GitHub App installation token from an app token
 inputs:
   app-token:
     required: true
@@ -58,8 +57,9 @@ runs:
         INPUT_REPOSITORIES: ${{ steps.repositories.outputs.result }}
         INPUT_PERMISSIONS: ${{ steps.permissions.outputs.result }}
       with:
-        result-encoding: string
         github-token: ${{ inputs.app-token }}
+        result-encoding: string
+        retries: 3
         script: |-
           const assert = await import('node:assert/strict')
           const { data: { id } } =

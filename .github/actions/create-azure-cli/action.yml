@@ -1,4 +1,4 @@
-name: Create Azure CLI
+name: create-azure-cli
 description: |
   Logins to Azure using OIDC.
   Permissions can be set to the empty string.

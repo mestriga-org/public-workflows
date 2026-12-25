@@ -1,12 +1,11 @@
-name: Configure pnpm
+name: pnpm-configure
 description: Set pnpm global configuration and environment variables
 runs:
   using: composite
   steps:
     - name: Validate inputs
       if: toJSON(inputs) != '{}'
-      shell: sh
-      run: exit 1
+      uses: $/.github/actions/failure
     - name: Configure
       shell: sh
       run: |- # for v12.30.1

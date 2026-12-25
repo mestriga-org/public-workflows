@@ -28,4 +28,4 @@ runs:
           var set = new Set(
             core.getInput('keys', { required: true }).split(/\s/).filter(x => x !== '')
           )
-          for (const key of Object.keys(obj)) assert(set.has(key))
+          for (const key of Object.keys(obj)) assert.ok(set.has(key))

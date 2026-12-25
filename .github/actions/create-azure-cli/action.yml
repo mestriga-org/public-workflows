@@ -46,6 +46,7 @@ runs:
           core.collect_telemetry=false \
           logging.enable_log_file=false
     - name: Get GitHub ID token
+      id: id-token
       uses: $/.github/actions/github-id-token
       with:
         audience: api://AzureADTokenExchange

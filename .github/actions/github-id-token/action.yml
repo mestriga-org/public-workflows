@@ -16,7 +16,7 @@ runs:
         keys: audience
     - name: Get GitHub ID token
       id: id-token
-      uses: actions/github-script@v9.0.0
+      uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       env:
         INPUT_AUDIENCE: ${{ inputs.audience }}
       with:
@@ -29,5 +29,5 @@ runs:
           assert.equal(typeof token, 'string')
           const index = token.lastIndexOf('.')
           assert.notEqual(index, -1)
-          core.setSecret(token.substring(token.lastIndexOf('.') + 1))
+          core.setSecret(token.slice(index + 1))
           return token

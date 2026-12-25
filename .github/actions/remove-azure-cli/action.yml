@@ -1,0 +1,34 @@
+name: Remove Azure CLI
+description: |
+  Removes an existing Azure CLI configuration directory.
+inputs:
+  config-dir:
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      uses: $/.github/actions/action-inputs-validate@main
+      with:
+        context: ${{ toJson(inputs) }}
+        keys: config-dir
+    - name: Validate config-dir
+      env:
+        arg_1: ${{ inputs.config-dir }}
+      shell: sh
+      run: |-
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        set -- "$arg_1"; unset -v arg_1
+        case ${1:?} in (*.azure) ;; (*) command -p false; esac
+        unset -v dirname; dirname=$(command -p dirname -- "${1:?}")
+        command -p [ "${dirname:?}" -ef "${RUNNER_TEMP:?}" ]
+    - name: Recursively remove directory
+      env:
+        arg_1: ${{ inputs.config-dir }}
+      shell: sh
+      run: |-
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        set -- "$arg_1"; unset -v arg_1
+        command -p rm -R -- "${1:?}"

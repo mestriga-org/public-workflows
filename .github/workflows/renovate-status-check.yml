@@ -13,7 +13,7 @@ jobs:
         with:
           script: |
             const ref = context.payload.pull_request.head.ref
-            const branch = ref.substring('renovate/'.length)
+            const branch = ref.slice('renovate/'.length)
             if (branch === 'configure') return
             const name = `renovate/${branch === 'reconfigure' ? 'configValidation' : 'artifacts'}`
             const { data : { statuses } } = await octokit.rest.repos.getCombinedStatusForRef({ ...context.repo, ref })

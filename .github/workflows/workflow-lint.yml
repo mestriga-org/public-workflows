@@ -16,6 +16,9 @@ jobs:
           persist-credentials: false
           set-safe-directory: false
           sparse-checkout: .github
+      - name: Authenticate
+        id: token
+        uses: $/.github/actions/create-content-reader-app-token
       - parallel:
         - name: Verify actions lock
           uses: $/.github/actions/actions-lock-verify
@@ -23,3 +26,7 @@ jobs:
           uses: $/.github/actions/actionlint
         - name: Zizmor
           uses: $/.github/actions/zizmor
+      - name: Revoke
+        uses: $/.github/actions/revoke-github-app-installation-token
+        with:
+          token: ${{ steps.token.outputs.token }}

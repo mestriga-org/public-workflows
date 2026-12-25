@@ -1,0 +1,69 @@
+name: Create Azure CLI
+description: |
+  Logins to Azure using OIDC.
+  Permissions can be set to the empty string.
+  For az cli v2.91.0
+inputs:
+  client-id:
+    required: true
+  tenant-id:
+    required: true
+outputs:
+  config-dir:
+    value: ${{ steps.config-dir.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      uses: $/.github/actions/action-inputs-validate
+      with:
+        context: ${{ toJson(inputs) }}
+        keys: client-id tenant-id
+    - name: Create configuration directory
+      id: config-dir
+      shell: sh
+      run: |-
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        case ${RUNNER_TEMP:?} in (*'
+        '*) command -p false; esac
+        {
+          command -p printf result=
+          exec mktemp -dp "${RUNNER_TEMP:?}" --suffix=.azure
+        } >>"${GITHUB_OUTPUT:?}"
+    - name: Configure Azure CLI
+      env:
+        AZURE_AUTO_UPGRADE_ENABLE: false
+        AZURE_CONFIG_DIR: ${{ steps.config-dir.outputs.result }}
+        AZURE_CORE_COLLECT_TELEMETRY: false
+        AZURE_LOGGING_ENABLE_LOG_FILE: false
+      shell: sh
+      run: |-
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        exec az config set -o none -- \
+          auto-upgrade.enable=false \
+          core.collect_telemetry=false \
+          logging.enable_log_file=false
+    - name: Get GitHub ID token
+      uses: $/.github/actions/github-id-token
+      with:
+        audience: api://AzureADTokenExchange
+    - name: Login Azure CLI
+      env:
+        arg_1: ${{ steps.id-token.outputs.token }}
+        arg_2: ${{ inputs.tenant-id }}
+        arg_3: ${{ inputs.client-id }}
+        AZURE_CONFIG_DIR: ${{ steps.config-dir.outputs.result }}
+      shell: sh
+      run: |-
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        set -- "$arg_1" "$arg_2" "$arg_3"; unset -v arg_1 arg_2 arg_3
+        exec az login -o none \
+          --allow-no-subscriptions \
+          --federated-token "${1:?}" \
+          --service-principal \
+          --skip-sub \
+          --tenant "${2:?}" \
+          --username "${3:?}"

@@ -1,0 +1,34 @@
+name: Create content reader app installation token
+description: Create content reader app installation token
+outputs:
+  token:
+    value: ${{ steps.installation-token.outputs.token }}
+runs:
+  using: composite
+  steps:
+    - name: Create Azure CLI
+      id: azure-cli
+      uses: $/.github/actions/create-azure-cli
+      with:
+        client-id: 18d5c4f2-b201-47a2-8aeb-d5c2900f3b6a
+        tenant-id: da67be85-db68-44ca-866c-08e3d9fad026
+    - name: Create GitHub App token
+      id: app-token
+      uses: $/.github/actions/create-github-app-token
+      with:
+        app-client-id: Iv23li7pdRNQpTdqI3Dr
+        azure-config-dir: ${{ steps.azure-cli.outputs.config-dir }}
+        azure-key-name: Iv23li7pdRNQpTdqI3Dr
+        azure-key-vault-name: kv-yi4gftih5as4u
+    - name: Remove Azure CLI
+      if: always() && steps.azure-cli.outputs.config-dir
+      uses: $/.github/actions/remove-azure-cli
+      with:
+        config-dir: ${{ steps.azure-cli.outputs.config-dir }}
+    - name: Create GitHub App installation token
+      id: installation-token
+      uses: $/.github/actions/create-github-app-installation-token
+      with:
+        app-token: ${{ steps.app-token.outputs.token }}
+        repositories: ${{ github.repository }} github-workflows
+        permission-contents: read

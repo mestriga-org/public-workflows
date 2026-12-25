@@ -1,0 +1,73 @@
+name: Create GitHub App token using Azure Key Vault
+description:
+  Create GitHub App token using Azure Key Vault, for an already logged-in Azure CLI configuration directory.
+  For az cli v2.91.0.
+inputs:
+  app-client-id:
+    required: true
+  azure-config-dir:
+    required: true
+  azure-key-name:
+    required: true
+  azure-key-vault-name:
+    required: true
+outputs:
+  token:
+    value: ${{ steps.app-token.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      uses: $/.github/actions/action-inputs-validate@main
+      with:
+        context: ${{ toJson(inputs) }}
+        keys: app-client-id azure-config-dir azure-key-name azure-key-vault-name
+    - name: Create GitHub App token
+      id: app-token
+      env:
+        INPUT_AZURE-CONFIG-DIR: ${{ inputs.azure-config-dir }}
+        INPUT_APP-CLIENT-ID: ${{ inputs.app-client-id }}
+        INPUT_AZURE-KEY-NAME: ${{ inputs.azure-key-name }}
+        INPUT_AZURE-KEY-VAULT-NAME: ${{ inputs.azure-key-vault-name }}
+      uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
+      with:
+        result-encoding: string
+        script: |-
+          const [assert, { TextDecoder }, { createHash }] = await Promise.all(
+            [import('node:assert/strict'), import('node:util'), import('node:crypto')]
+          )
+          const alg = 'RS256', drift = 60, now = Math.floor(Date.now() / 1000)
+          const jwt = [{ typ: 'JWT', alg }, {
+              iat: now - drift, exp: now + drift,
+              iss: core.getInput('app-client-id', { required: true }),
+            }].map(part =>
+              Buffer.from(JSON.stringify(part)).toString('base64url')
+            ).join('.')
+          let signature = ''
+          const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+          await exec.exec('az', [
+            'keyvault', 'key', 'sign', '-o', 'tsv', '--query', 'signature',
+            '--algorithm', alg,
+            '--digest', createHash('sha256').update(jwt).digest('base64'),
+            '--name' , core.getInput('azure-key-name', { required: true }),
+            '--vault-name',  core.getInput('azure-key-vault-name', { required: true }),
+          ], {
+            env: {
+              ...process.env,
+              AZURE_CONFIG_DIR: core.getInput('azure-config-dir', { required: true }),
+              AZURE_CORE_OUTPUT_NEWLINE: 'lf',
+            },
+            listeners: {
+              stdout: (data) => signature += decoder.decode(data, { stream: true  }),
+              stderr: (data) => process.stderr.write(data),
+            },
+            silent: true,
+          })
+          signature += decoder.decode()
+          assert(signature.endsWith('==\n'))
+          signature = signature.slice(0, -3)
+          assert.equal(signature.length, 342)
+          assert(!/[^A-Za-z0-9+/]/.test(signature))
+          signature = signature.replaceAll(/[+/]/g, match => match === '+' ? '-' : '_')
+          core.setSecret(signature)
+          return `${jwt}.${signature}`

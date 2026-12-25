@@ -64,10 +64,10 @@ runs:
             silent: true,
           })
           signature += decoder.decode()
-          assert(signature.endsWith('==\n'))
+          assert.ok(signature.endsWith('==\n'))
           signature = signature.slice(0, -3)
           assert.equal(signature.length, 342)
-          assert(!/[^A-Za-z0-9+/]/.test(signature))
+          assert.ok(!/[^A-Za-z0-9+/]/.test(signature))
           signature = signature.replaceAll(/[+/]/g, match => match === '+' ? '-' : '_')
           core.setSecret(signature)
           return `${jwt}.${signature}`

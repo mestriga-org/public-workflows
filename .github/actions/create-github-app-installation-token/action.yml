@@ -66,7 +66,7 @@ runs:
             await github.rest.apps.getRepoInstallation({
               ...context.repo
             })
-          assert(Number.isSafeInteger(id))
+          assert.ok(Number.isSafeInteger(id))
           assert.equal(Math.sign(id), 1)
           const { data: { token } } =
             await github.rest.apps.createInstallationAccessToken({

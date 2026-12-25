@@ -17,6 +17,7 @@ jobs:
           set-safe-directory: false
           sparse-checkout: .github
       - name: Authenticate
+        if: false
         id: token
         uses: $/.github/actions/create-content-reader-app-token
       - parallel:
@@ -27,7 +28,7 @@ jobs:
         - name: Zizmor
           uses: $/.github/actions/zizmor
       - name: Revoke
-        if: success() || steps.token.outputs.token
+        if: false && success() || steps.token.outputs.token
         uses: $/.github/actions/revoke-github-app-installation-token
         with:
           token: ${{ steps.token.outputs.token }}

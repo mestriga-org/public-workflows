@@ -8,19 +8,16 @@ runs:
       shell: sh
       run: exit 1
     - name: Export variables
-      uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
-      with:
-        script: |-
-          const assert = await import('node:assert/strict')
-          core.exportVariable('GIT_TERMINAL_PROMPT' 'false')
-          const ws = process.env.GITHUB_WORKSPACE
-          assert.ok(ws)
-          core.exportVariable('GIT_CEILING_DIRECTORIES', `${ws}/..`)
+      shell: sh
+      run: |-
+        set -Cfu
+        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
+          GIT_TERMINAL_PROMPT false
+          GIT_CEILING_DIRECTORIES "${GITHUB_WORKSPACE:?}/.."
     - name: Write config file
       shell: sh
       run: |- # for git v2.98 on linux and macos
         set -Cfu
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         >~/.gitconfig command -p printf %s\\n \
         '[checkout]
         workers = 0

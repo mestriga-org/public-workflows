@@ -8,18 +8,16 @@ runs:
       shell: sh
       run: exit 1
     - name: Export variables
-      uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
-      with:
-        script: |-
-          const assert = await import('node:assert/strict')
-          const ws = process.env.GITHUB_WORKSPACE
-          assert.ok(ws)
-          core.exportVariable('PNPM_CONFIG_WORKSPACE_DIR', ws)
+      shell: sh
+      run: |-
+        set -Cfu
+        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
+          GIT_TERMINAL_PROMPT false
+          PNPM_CONFIG_WORKSPACE_DIR "${GITHUB_WORKSPACE:?}"
     - name: Write config file
       shell: sh
       run: |- # for v12.30.1
         set -Cfu
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         CDPATH='' cd -- ~/.config/
         command -p mkdir -p pnpm
         # shellcheck disable=SC2016

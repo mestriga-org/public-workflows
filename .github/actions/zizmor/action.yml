@@ -5,7 +5,8 @@ runs:
   steps:
     - name: Validate inputs
       if: toJSON(inputs) != '{}'
-      uses: $/.github/actions/failure
+      shell: sh
+      run: exit 1
     - name: Validate checkout
       env:
         GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true

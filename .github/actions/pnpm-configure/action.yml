@@ -5,7 +5,8 @@ runs:
   steps:
     - name: Validate inputs
       if: toJSON(inputs) != '{}'
-      uses: $/.github/actions/failure
+      shell: sh
+      run: exit 1
     - name: Export variables
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       with:

@@ -8,7 +8,8 @@ runs:
   steps:
     - name: Validate inputs
       if: toJSON(inputs) != '{}'
-      uses: $/.github/actions/failure
+      shell: sh
+      run: exit 1
     - name: Create Azure CLI
       id: azure-cli
       uses: $/.github/actions/create-azure-cli

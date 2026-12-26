@@ -29,7 +29,7 @@ runs:
             core.getMultilineInput('files').map(arg => ' "' + arg.replace(/(\\*)("|$)/, '$1$1"$2')).join('')
           }`
     - name: Validate
-      uses: docker://renovate/renovate:45.49.8@sha256:f32dc5127345f9d0c30a50a3cb111f1925e5720fe9acd42b0c417f3cadecb4ca
+      uses: docker://renovate/renovate:45.49.10@sha256:74575559cd052a6cf244ec2fe5e09720ed3934b86e289fbf18880feeddc6efe2
       with:
         entrypoint: renovate-config-validator
         args: --strict ${{ steps.args.outputs.result }}

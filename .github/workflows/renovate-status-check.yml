@@ -1,6 +1,7 @@
 name: Renovate status check
 on: workflow_call
 defaults: { run: { shell: sh } }
+env: { DO_NOT_TRACK: 1 }
 permissions: { }
 jobs:
   renovate-status-check:

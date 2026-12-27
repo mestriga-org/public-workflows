@@ -29,7 +29,7 @@ jobs:
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               unset -v parent; parent=$(command git hash-object -t tree -- /dev/null)
               exec git -c core.whitespace=tabwidth=1,indent_with_nontab \
-                  diff-index --cached --check "${parent:?}" --
+                  diff-index --color --cached --check "${parent:?}" --
           - name: Check diff attributes
             # can perform on tree with git grep by setting attr-source
             env:

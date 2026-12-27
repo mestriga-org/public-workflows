@@ -13,6 +13,11 @@ runs:
         >~/.gitconfig command -p printf %s\\n \
         '[checkout]
         workers = 0
+        [color]
+        advice = always
+        push = always
+        remote = always
+        transport = always
         [commitGraph]
         changedPathsVersion = 2
         [core]

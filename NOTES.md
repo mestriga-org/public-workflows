@@ -22,6 +22,21 @@
 - worflows that use other workflows have invalid syntax if any used workflow has invalid syntax
 - workflows, reusable or not, need strictly to be in /.github/workflows, while actions can be anywhere
 
+# Input types
+
+- names are matches case insensitively
+- For workflow_call:
+  - YAML types need to match on the caller or the workflow is invalid.
+  - inputs context has the case specified in the workflow
+- For actions:
+   - YAML values are coerced to strings after evaluation
+   - case specified in the caller is preserved
+- actions-core getInput, getBooleanInput and getMultilineInput:
+  - normalize name by replacing spaces with underscores and uppercasing
+  - get process env var named `INPUT_${normalizedName}`, or '' if env var is undefined
+  - throw if undefined or empty if { required: true }
+  - trim if { trimWhitespace: false }
+
 # Required status checks
 
 - jobs reusing workflows do not generate status checks

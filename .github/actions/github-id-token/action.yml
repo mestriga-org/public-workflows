@@ -25,7 +25,7 @@ runs:
         script: |-
           const assert = await import('node:assert/strict')
           const token = await core.getIDToken(
-            core.getInput('audience', { required: true })
+            core.getInput('audience', { required: true, trimWhitespace: false })
           )
           assert.equal(typeof token, 'string')
           const index = token.lastIndexOf('.')

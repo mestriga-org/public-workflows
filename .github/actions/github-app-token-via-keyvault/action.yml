@@ -36,10 +36,14 @@ runs:
           const [assert, { TextDecoder }, { createHash }] = await Promise.all(
             [import('node:assert/strict'), import('node:util'), import('node:crypto')]
           )
+          const inputOptions = {
+            required : true,
+            trimWhitespace: false,
+          }
           const alg = 'RS256', drift = 60, now = Math.floor(Date.now() / 1000)
           const jwt = [{ typ: 'JWT', alg }, {
               iat: now - drift, exp: now + drift,
-              iss: core.getInput('app-client-id', { required: true }),
+              iss: core.getInput('app-client-id', inputOptions),
             }].map(part =>
               Buffer.from(JSON.stringify(part)).toString('base64url')
             ).join('.')
@@ -49,12 +53,12 @@ runs:
             'keyvault', 'key', 'sign', '-o', 'tsv', '--query', 'signature',
             '--algorithm', alg,
             '--digest', createHash('sha256').update(jwt).digest('base64'),
-            '--name' , core.getInput('azure-key-name', { required: true }),
-            '--vault-name',  core.getInput('azure-key-vault-name', { required: true }),
+            '--name' , core.getInput('azure-key-name', inputOptions),
+            '--vault-name',  core.getInput('azure-key-vault-name', inputOptions),
           ], {
             env: {
               ...process.env,
-              AZURE_CONFIG_DIR: core.getInput('azure-config-dir', { required: true }),
+              AZURE_CONFIG_DIR: core.getInput('azure-config-dir', inputOptions),
               AZURE_CORE_OUTPUT_NEWLINE: 'lf',
             },
             listeners: {

@@ -10,8 +10,6 @@ runs:
     - name: Configure
       id: config
       shell: sh
-      env:
-        arg_1: ${{ steps.tempfile.outputs.result }}
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
@@ -34,6 +32,6 @@ runs:
         advanced-security: false
         annotations: true
         config: ${{ steps.config.outputs.result }}
-        # persona: pedantic (TODO uncomment this)
+        # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1

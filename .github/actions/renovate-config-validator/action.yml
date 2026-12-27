@@ -13,23 +13,26 @@ runs:
       with:
         context: ${{ toJson(inputs) }}
         keys: no-global files
+    - name: Validate no-global
+      if: (!contains(fromJson('["true", "false"]'), toJson(fromJson(inputs.no-global))))
+      shell: sh
+      run: exit 1
     - name: Prepare args
+      if: inputs.files
       id: args
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       env:
-        INPUT_NO-GLOBAL: ${{ inputs.no-global }}
         INPUT_FILES: ${{ inputs.files }}
       with:
         result-encoding: string
         script: |-
           // https://learn.microsoft.com/en-us/cpp/c-language/parsing-c-command-line-arguments
-          return `${
-            core.getBooleanInput('no-global', { required: true }) ? '--no-global ' : ''
-          }--${
-            core.getMultilineInput('files').map(arg => ' "' + arg.replace(/(\\*)("|$)/, '$1$1"$2')).join('')
-          }`
+          return process.env.INPUT_FILES
+            .split('\n')
+            .map(arg => ' "' + arg.replace(/(\\*)("|$)/, '$1$1"$2'))
+            .join('')
     - name: Validate
       uses: docker://renovate/renovate:45.50.0@sha256:6ffb72c152b7545dc6f50d80ee2fcdf0198fe41da487114097ffffe5e4bb8c07
       with:
         entrypoint: renovate-config-validator
-        args: --strict ${{ steps.args.outputs.result }}
+        args: --strict ${{ case(fromJson(inputs.no-global), '--no-global ', null) }}--${{ steps.args.outputs.result }}

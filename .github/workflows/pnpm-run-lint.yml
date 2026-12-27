@@ -19,16 +19,15 @@ jobs:
         --no-global-search-paths
         --tls-min-v1.3
     steps:
-      - parallel:
-        - name: Configure git
-          uses: $/.github/actions/git-configure
-        - name: Configure pnpm
-          uses: $/.github/actions/pnpm-configure
+      - name: Configure git
+        uses: $/.github/actions/git-configure
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           set-safe-directory: false
+      - name: Configure pnpm
+        uses: $/.github/actions/pnpm-configure
       - name: Validate pnpm-workspace.yaml
         run: |-
           set -Cfu

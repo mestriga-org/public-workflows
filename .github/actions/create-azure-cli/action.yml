@@ -25,17 +25,17 @@ runs:
           result "${value:?}"
     - name: Configure Azure CLI
       env:
-        AZURE_AUTO_UPGRADE_ENABLE: false
         AZURE_CONFIG_DIR: ${{ steps.config-dir.outputs.result }}
         AZURE_CORE_COLLECT_TELEMETRY: false
+        AZURE_EXTENSION_USE_DYNAMIC_INSTALL: no
         AZURE_LOGGING_ENABLE_LOG_FILE: false
       shell: sh
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         exec az config set -o none -- \
-          auto-upgrade.enable=false \
           core.collect_telemetry=false \
+          extension.use_dynamic_install=no \
           logging.enable_log_file=false
     - name: Get GitHub ID token
       id: id-token

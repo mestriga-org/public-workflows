@@ -28,7 +28,7 @@ runs:
         set -Cfu
         unset -v value
         value=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
+        >>"${GITHUB_OUTPUT:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
           result "${value:?}"
     - name: Configure
       shell: sh

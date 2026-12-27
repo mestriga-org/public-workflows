@@ -26,7 +26,7 @@ runs:
         set -Cfu
         unset -v value
         value=$(exec mktemp -dp "${RUNNER_TEMP:?}" --suffix=.azure)
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
+        >>"${GITHUB_OUTPUT:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
           result "${value:?}"
     - name: Configure Azure CLI
       env:

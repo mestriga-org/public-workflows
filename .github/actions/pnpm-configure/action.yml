@@ -11,7 +11,7 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
+        >>"${GITHUB_ENV:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
           PNPM_CONFIG_WORKSPACE_DIR "${GITHUB_WORKSPACE:?}"
     - name: Write config file
       shell: sh

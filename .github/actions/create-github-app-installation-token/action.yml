@@ -11,11 +11,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      uses: $/.github/actions/action-inputs-validate
-      with:
-        context: ${{ toJson(inputs) }}
-        keys: app-token repositories permission-contents
     - name: Get permissions
       id: permissions
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
@@ -62,7 +57,7 @@ runs:
             await github.rest.apps.createInstallationAccessToken({
               installation_id: id,
               repositories: repositories.length === 0 ? [context.repo.repo] : repositories.split('\n'),
-              permissions:  JSON.parse(core.getInput('permissions', { required: true })),
+              permissions:  JSON.parse(process.env.INPUT_PERMISSIONS),
             })
           assert.equal(typeof token, 'string')
           const index = token.lastIndexOf('.')

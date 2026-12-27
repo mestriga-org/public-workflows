@@ -21,25 +21,6 @@ runs:
         EOF
         )
         case ${paths:?} in esac
-    - name: Install
-      env:
-        env:
-        # renovate: datasource=github-releases depName=kjanat/actionlint versioning=semver
-        arg_VERSION: v1.17.1
-        GH_TOKEN: ${{ github.token }}
-      shell: sh
-      run: |-
-        set -Cfu
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        set -- "$arg_VERSION"; unset -v arg_VERSION
-        unset -v repo; readonly repo=kjanat/actionlint
-        unset -v tempfile; tempfile=
-        trap 'case ${tempfile?} in ("") ;; (*) command -p rm -- "${tempfile:?}"; esac' EXIT
-        tempfile=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        command gh release -R "${repo:?}" download --clobber -O "${tempfile:?}" -p actionlint_*_linux_amd64.tar.gz -- "${1:?}"
-        command gh release -R "${repo:?}" verify-asset -- "${1:?}" "${tempfile:?}"
-        (CDPATH='' cd -- ~/; command -p mkdir -p .local/bin)
-        command tar -C ~/.local/bin -xzf "${tempfile:?}" -- actionlint
     - name: Configure
       id: configure
       shell: sh
@@ -63,11 +44,14 @@ runs:
         esac
         >>"${GITHUB_OUTPUT:?}" command -p printf result=%s\\n "${config:?}"
     - name: Run
-      shell: sh
-      env:
-        arg_1: ${{ steps.configure.outputs.result }}
-      run: |-
-        set -Cfu
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        set -- "$arg_1"; unset -v arg_1
-        exec actionlint -color -config-file "${1:?}"
+      uses: kjanat/actionlint/preview@master
+      #with:
+      #  flags:
+      #shell: sh
+      #env:
+      #  arg_1: ${{ steps.configure.outputs.result }}
+      #run: |-
+      #  set -Cfu
+      #  unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+      #  set -- "$arg_1"; unset -v arg_1
+      #  exec actionlint -color -config-file "${1:?}"

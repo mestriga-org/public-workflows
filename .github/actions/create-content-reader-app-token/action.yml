@@ -6,10 +6,6 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      if: toJSON(inputs) != '{}'
-      shell: sh
-      run: exit 1
     - name: Create Azure CLI
       id: azure-cli
       uses: $/.github/actions/create-azure-cli
@@ -34,5 +30,7 @@ runs:
       uses: $/.github/actions/create-github-app-installation-token
       with:
         app-token: ${{ steps.app-token.outputs.token }}
-        repositories: ${{ github.repository }} github-workflows
+        repositories: |-
+          ${{ github.repository }}
+          github-workflows
         permission-contents: read

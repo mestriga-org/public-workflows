@@ -14,12 +14,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      uses: $/.github/actions/action-inputs-validate
-      with:
-        context: ${{ toJson(inputs) }}
-        keys: client-id tenant-id
-    - name: Create configuration directory
+    - name: Create config directory
       id: config-dir
       shell: sh
       run: |-
@@ -57,7 +52,8 @@ runs:
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        set -- "$arg_1" "$arg_2" "$arg_3"; unset -v arg_1 arg_2 arg_3
+        set -- "$arg_1" "$arg_2" "$arg_3"
+        unset -v arg_1 arg_2 arg_3
         exec az login -o none \
           --allow-no-subscriptions \
           --federated-token "${1:?}" \

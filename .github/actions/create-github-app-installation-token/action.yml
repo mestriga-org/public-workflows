@@ -16,15 +16,6 @@ runs:
       with:
         context: ${{ toJson(inputs) }}
         keys: app-token repositories permission-contents
-    - name: Get repositories
-      id: repositories
-      uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
-      env:
-        INPUT_REPOSITORIES: ${{ inputs.repositories }}
-      with:
-        script: |-
-          const repositories = core.getInput('repositories').split(/\s/).filter(x => x !== '')
-          return repositories.length !== 0 ? repositories : [context.repo.repo]
     - name: Get permissions
       id: permissions
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
@@ -39,20 +30,20 @@ runs:
           for (const [key, value] of Object.entries(inputs)) {
             assert.equal(typeof key, 'string')
             assert.equal(typeof value, 'string')
-            if (!key.startsWith('permission-')) continue
-            const trimmed = value.trim()
-            if (trimmed === '') { continue }
-            entries.set(
-              key.slice('permission-'.length).replaceAll('-', '_'),
-              trimmed
-            )
+            if (value === '') continue
+            const lower = key.toLowerCase()
+            if (lower.startsWith('permission-'))
+              entries.set(
+                lower.slice('permission-'.length).replaceAll('-', '_'),
+                value
+              )
           }
           return Object.fromEntries(entries)
     - name: Create token
       id: token
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       env:
-        INPUT_REPOSITORIES: ${{ steps.repositories.outputs.result }}
+        INPUT_REPOSITORIES: ${{ inputs.repositories }}
         INPUT_PERMISSIONS: ${{ steps.permissions.outputs.result }}
       with:
         github-token: ${{ inputs.app-token }}
@@ -66,10 +57,11 @@ runs:
             })
           assert.ok(Number.isSafeInteger(id))
           assert.equal(Math.sign(id), 1)
+          const repositories = process.env.INPUT_REPOSITORIES
           const { data: { token } } =
             await github.rest.apps.createInstallationAccessToken({
               installation_id: id,
-              repositories: JSON.parse(core.getInput('repositories', { required: true })),
+              repositories: repositories.length === 0 ? [context.repo.repo] : repositories.split('\n'),
               permissions:  JSON.parse(core.getInput('permissions', { required: true })),
             })
           assert.equal(typeof token, 'string')

@@ -3,21 +3,13 @@ description: Set git global configuration and environment variables
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      if: toJSON(inputs) != '{}'
+    - name: Export variables and Write config file
       shell: sh
-      run: exit 1
-    - name: Export variables
-      shell: sh
-      run: |-
+      run: |- # for git v2.98 on linux and macos
         set -Cfu
         >>"${GITHUB_ENV:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
           GIT_TERMINAL_PROMPT false \
           GIT_CEILING_DIRECTORIES "${GITHUB_WORKSPACE:?}/.."
-    - name: Write config file
-      shell: sh
-      run: |- # for git v2.98 on linux and macos
-        set -Cfu
         >~/.gitconfig command -p printf %s\\n \
         '[checkout]
         workers = 0

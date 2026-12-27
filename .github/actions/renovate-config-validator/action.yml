@@ -7,11 +7,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      uses: $/.github/actions/action-inputs-validate
-      with:
-        context: ${{ toJson(inputs) }}
-        keys: no-global files
     - name: Validate no-global
       if: (!contains(fromJson('["true", "false"]'), toJson(fromJson(inputs.no-global))))
       shell: sh

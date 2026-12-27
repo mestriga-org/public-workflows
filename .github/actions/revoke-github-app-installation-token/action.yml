@@ -9,14 +9,9 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      uses: $/.github/actions/action-inputs-validate
-      with:
-        context: ${{ toJson(inputs) }}
-        keys: token
     - name: Revoke
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       with:
-        github-token: ${{ inputs.token }} # fails if value is empty
+        github-token: ${{ inputs.token }}
         retries: 3
         script: await octokit.rest.apps.revokeInstallationAccessToken()

@@ -3,10 +3,6 @@ description: Run zizmor
 runs:
   using: composite
   steps:
-    - name: Validate inputs
-      if: toJSON(inputs) != '{}'
-      shell: sh
-      run: exit 1
     - name: Validate checkout
       env:
         GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
@@ -21,24 +17,19 @@ runs:
         EOF
         )
         case ${paths:?} in esac
-    - name: Tempfile
-      id: tempfile
-      shell: sh
-      run: |-
-        set -Cfu
-        unset -v value
-        value=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        >>"${GITHUB_OUTPUT:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
-          result "${value:?}"
     - name: Configure
+      id: config
       shell: sh
       env:
         arg_1: ${{ steps.tempfile.outputs.result }}
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        set -- "${arg_1:?}"; unset -v arg_1
-        >>"${1:?}" command -p printf %s\\n \
+        unset -v config
+        config=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        >>"${GITHUB_OUTPUT:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
+          result "${config:?}"
+        >>"${config:?}" command -p printf %s\\n \
         'rules:
           ref-confusion:
             disable: true
@@ -52,7 +43,7 @@ runs:
       with:
         advanced-security: false
         annotations: true
-        config: ${{ steps.tempfile.outputs.result }}
+        config: ${{ steps.config.outputs.result }}
         # persona: pedantic (TODO uncomment this)
         strict-collection: true
         version: 1.33.1

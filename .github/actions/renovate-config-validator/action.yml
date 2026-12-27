@@ -26,7 +26,7 @@ runs:
             .map(arg => ' "' + arg.replace(/(\\*)("|$)/, '$1$1"$2'))
             .join('')
     - name: Validate
-      uses: docker://renovate/renovate:45.50.2@sha256:489303726ea3429d9030ba01bb0a1a61a625a24037e6824f6d7d4767452ad955
+      uses: docker://renovate/renovate:45.51.1@sha256:e0205b29b5548fda07b9af9b4326ce3f644c7d899ed8d3bbcbb1aae5e46d456b
       with:
         entrypoint: renovate-config-validator
         args: --strict ${{ case(fromJson(inputs.no-global), '--no-global ', null) }}--${{ steps.args.outputs.result }}

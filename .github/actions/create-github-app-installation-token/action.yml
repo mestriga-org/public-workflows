@@ -7,7 +7,7 @@ inputs:
   permission-contents: { }
 outputs:
   token:
-    value: ${{ steps.token.outputs.result }} # actionlint:ignore expression -- false positive
+    value: ${{ steps.token.outputs.result }}
 runs:
   using: composite
   steps:

@@ -7,8 +7,7 @@ inputs:
   permission-contents: { }
 outputs:
   token:
-    # actionlint:ignore-next-line[expression-reference/unknown-property] -- false positive
-    value: ${{ steps.token.outputs.result }}
+    value: ${{ steps.token.outputs.result }} # actionlint:ignore[expression-reference/unknown-property] -- false positive
 runs:
   using: composite
   steps:

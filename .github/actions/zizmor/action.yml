@@ -46,4 +46,5 @@ runs:
         config: ${{ steps.config.outputs.result }}
         # persona: pedantic (TODO uncomment this)
         strict-collection: true
+        token: ${{ inputs.token }}
         version: 1.33.1

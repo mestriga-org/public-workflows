@@ -3,10 +3,8 @@ description: Create a GitHub App installation token from an app token
 inputs:
   app-token:
     required: true
-  repositories:
-    required: false
-  permission-contents:
-    required: false
+  repositories: { }
+  permission-contents: { }
 outputs:
   token:
     value: ${{ steps.token.outputs.result }}
@@ -35,7 +33,7 @@ runs:
       with:
         script: |-
           const assert = await import('node:assert/strict')
-          var inputs = JSON.parse(core.getInput('inputs', { required: true })
+          var inputs = JSON.parse(process.env.INPUT_INPUTS)
           assert.equal(typeof inputs, 'object')
           var entries = new Map()
           for (const [key, value] of Object.entries(inputs)) {

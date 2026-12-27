@@ -3,8 +3,7 @@ description: Validates renovate configuration files
 inputs:
   no-global:
     default: false
-  files:
-    default:
+  files: { }
 runs:
   using: composite
   steps:

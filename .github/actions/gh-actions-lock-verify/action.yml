@@ -14,7 +14,7 @@ runs:
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        exec gh extension install -- github/gh-actions-lock
+        CLICOLOR_FORCE=1 exec gh extension install -- github/gh-actions-lock
     - name: Run
       env:
         GH_TOKEN: ${{ github.token }}
@@ -22,4 +22,4 @@ runs:
       run: |-
         set -Cfu
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        exec gh actions-lock --verify --fail-on-warning
+        CLICOLOR_FORCE=1 exec gh actions-lock --verify --fail-on-warning

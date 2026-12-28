@@ -84,3 +84,7 @@ runs:
       if: (!cancelled())
       shell: sh
       run: command -p printf '::remove-matcher owner=%s::\n' "${GITHUB_ACTION:?}"_actionlint
+    - name: Test
+      id: buba
+      shell: sh
+      run: command -p echo "${GITHUB_ACTION:?}"

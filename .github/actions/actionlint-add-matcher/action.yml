@@ -31,3 +31,4 @@ runs:
           ]
         }'
         command -p printf '::add-matcher::%s\n' "${matcher:?}"
+        echo "${GITHUB_ACTION:?}"

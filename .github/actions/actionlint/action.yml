@@ -84,3 +84,6 @@ runs:
       if: (!cancelled())
       shell: sh
       run: command -p printf '::remove-matcher owner=%s::\n' "${GITHUB_ACTION:?}"
+    - name: Test
+      shell: sh
+      run: env

@@ -47,12 +47,13 @@ runs:
             require-job-timeout: true'
         esac
         >>${GITHUB_OUTPUT:?} command -p printf result=%s\\n "${config:?}"
-    - name: Add problem matcher
+    - name: Add matcher
       id: matcher
       shell: sh
       run: |-
         set -Cfu
         matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        command -p printf '::add-matcher::%s\n' "${matcher:?}"
         # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
         >>${matcher:?} command -p printf '%s\n' \
         '{
@@ -72,7 +73,6 @@ runs:
             }
           ]
         }'
-        command -p printf '::add-matcher::%s\n' "${matcher:?}"
     - name: Run
       shell: sh
       env:
@@ -82,7 +82,7 @@ runs:
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         set -- "$arg_1"; unset -v arg_1
         exec actionlint -color -config-file "${1:?}"
-    - name: Remove problem matcher
+    - name: Remove matcher
       if: (!cancelled())
       shell: sh
       run: command -p echo '::remove-matcher owner=actionlint::'

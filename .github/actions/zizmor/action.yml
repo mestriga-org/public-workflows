@@ -14,9 +14,9 @@ runs:
         set -Cfu
         unset -v config
         config=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        >>"${GITHUB_OUTPUT:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
           result "${config:?}"
-        >>"${config:?}" command -p printf %s\\n \
+        >>${config:?} command -p printf %s\\n \
         'rules:
           ref-confusion:
             disable: true

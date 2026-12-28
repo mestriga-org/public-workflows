@@ -44,7 +44,7 @@ jobs:
                   shift
               done
               command -p printf '%s\n' "$delim"
-          } >>"$GITHUB_OUTPUT"
+          } >>$GITHUB_OUTPUT
       - name: Validate Renovate presets
         uses: $/.github/actions/renovate-config-validator
         with:

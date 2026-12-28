@@ -33,20 +33,21 @@ runs:
         set -Cfu
         unset -v config
         for config in .github/actionlint.yaml .github/actionlint.yml; do
-          if command -p [ -e "${config:?}" ]
-          then break
-          else case $? in (1) ;; (*) exit; esac
-          fi
-          config=
+            if command -p [ -e "${config:?}" ]
+            then break
+            else case $? in (1) ;; (*) exit; esac
+            fi
+            config=
         done
         case $config in ('')
-          config=$(exec mktemp -p "${RUNNER_TEMP:?}")
-          >>${config:?} command -p printf %s\\n \
+            config=$(exec mktemp -p "${RUNNER_TEMP:?}")
+            >>${config:?} command -p printf '%s\n' \
         'policy:
-            disallow-suppressions: true
-            require-job-timeout: true'
+          disallow-suppressions: true
+          require-job-timeout: true'
         esac
-        >>${GITHUB_OUTPUT:?} command -p printf result=%s\\n "${config:?}"
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
+            result "${config:?}"
     - name: Add matcher
       id: add-matcher
       shell: sh

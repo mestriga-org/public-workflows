@@ -15,22 +15,22 @@ runs:
         set -Cfu -o posix -- "${arg_1?}"; unset -v arg_1
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         {
-          set --
-          unset -v path
-          while :; do
-            IFS= read -r path || case $? in (1) break ;; (*) exit; esac
-            set -- "$@" "$path"
-          done
+            set --
+            unset -v path
+            while :; do
+                IFS= read -r path || case $? in (1) break ;; (*) exit; esac
+                set -- "$@" "$path"
+            done
         } <<EOF
         ${1:?}
         EOF
         command -p printf '%s\0' "$@" |
-          exec git sparse-checkout check-rules -z |
-          {
-            while :; do
-              IFS= read -r -d '' path || case $? in (1) break ;; (*) exit; esac
-              case $path in ("$1") ;; (*) command -p false; esac
-              shift
-            done
-            case $# in (0) ;; (*) command -p false; esac
-          }
+            exec git sparse-checkout check-rules -z |
+            {
+                while :; do
+                    IFS= read -r -d '' path || case $? in (1) break ;; (*) exit; esac
+                    case $path in ("$1") ;; (*) command -p false; esac
+                    shift
+                done
+                case $# in (0) ;; (*) command -p false; esac
+            }

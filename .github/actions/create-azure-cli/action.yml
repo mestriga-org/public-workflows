@@ -24,10 +24,10 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v value
-        value=$(exec mktemp -dp "${RUNNER_TEMP:?}" --suffix=.azure)
+        unset -v result
+        result=$(exec mktemp -dp "${RUNNER_TEMP:?}" --suffix=.azure)
         >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
-          result "${value:?}"
+            result "${result:?}"
     - name: Login Azure CLI
       env:
         arg_1: ${{ steps.id-token.outputs.token }}
@@ -39,9 +39,9 @@ runs:
         set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}"; unset -v arg_1 arg_2 arg_3
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         exec az login -o none \
-          --allow-no-subscriptions \
-          --federated-token "${1:?}" \
-          --service-principal \
-          --skip-sub \
-          --tenant "${2:?}" \
-          --username "${3:?}"
+            --allow-no-subscriptions \
+            --federated-token "${1:?}" \
+            --service-principal \
+            --skip-sub \
+            --tenant "${2:?}" \
+            --username "${3:?}"

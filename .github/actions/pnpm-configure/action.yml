@@ -8,7 +8,7 @@ runs:
       run: |- # for v12.30.1 on linux and macos
         set -Cfu
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
-          PNPM_CONFIG_WORKSPACE_DIR "${GITHUB_WORKSPACE:?}"
+            PNPM_CONFIG_WORKSPACE_DIR "${GITHUB_WORKSPACE:?}"
         CDPATH='' cd -- ~/.config/
         command -p mkdir -p pnpm
         # shellcheck disable=SC2016

@@ -50,7 +50,29 @@ runs:
     - name: Add problem matcher
       id: matcher
       shell: sh
-      run: command -p printf '::add-matcher::%s\n' "${GITHUB_ACTION_PATH:?}"/actionlint-matcher.json
+      run: |-
+        set -Cfu
+        matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
+        >>${matcher:?} command -p printf '%s\n' \
+        '{
+          "problemMatcher": [
+            {
+              "owner": "actionlint",
+              "pattern": [
+                {
+                  "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",
+                  "file": 1,
+                  "line": 2,
+                  "column": 3,
+                  "message": 4,
+                  "code": 5
+                }
+              ]
+            }
+          ]
+        }'
+        command -p printf '::add-matcher::%s\n' "${matcher:?}"
     - name: Run
       shell: sh
       env:
@@ -61,6 +83,6 @@ runs:
         set -- "$arg_1"; unset -v arg_1
         exec actionlint -color -config-file "${1:?}"
     - name: Remove problem matcher
-      if: (!cancelled()) && steps.matcher.outcome == 'success'
+      if: (!cancelled())
       shell: sh
       run: command -p echo '::remove-matcher owner=actionlint::'

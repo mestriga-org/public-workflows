@@ -1,0 +1,33 @@
+name: actionlint-add-matcher
+description: Register problema matcher for actionlint
+outputs:
+  owner:
+    value: ${{ github.action }}
+runs:
+  using: composite
+  steps:
+    - name: Add matcher
+      shell: sh
+      run: |-
+        set -Cfu
+        unset -v matcher; matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
+        >>${matcher:?} command -p printf '%s\n' \
+        '{
+          "problemMatcher": [
+            {
+              "owner": "'"${GITHUB_ACTION:?}"'",
+              "pattern": [
+                {
+                  "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",
+                  "file": 1,
+                  "line": 2,
+                  "column": 3,
+                  "message": 4,
+                  "code": 5
+                }
+              ]
+            }
+          ]
+        }'
+        command -p printf '::add-matcher::%s\n' "${matcher:?}"

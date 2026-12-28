@@ -48,31 +48,8 @@ runs:
         esac
         >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
     - name: Add matcher
+      uses: $/.github/actions/actionlint-add-matcher
       id: add-matcher
-      shell: sh
-      run: |-
-        set -Cfu
-        unset -v matcher; matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
-        >>${matcher:?} command -p printf '%s\n' \
-        '{
-          "problemMatcher": [
-            {
-              "owner": "'"${GITHUB_ACTION:?}"'",
-              "pattern": [
-                {
-                  "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",
-                  "file": 1,
-                  "line": 2,
-                  "column": 3,
-                  "message": 4,
-                  "code": 5
-                }
-              ]
-            }
-          ]
-        }'
-        command -p printf '::add-matcher::%s\n' "${matcher:?}"
     - name: Run
       shell: sh
       env:
@@ -84,4 +61,8 @@ runs:
     - name: Remove matcher
       if: (!cancelled()) && steps.add-matcher.outcome != 'skipped'
       shell: sh
-      run: command -p printf '::remove-matcher owner=%s::\n' "${GITHUB_ACTION:?}"
+      env:
+        arg_1: ${{ steps.add-matcher.outputs.owner }}
+      run: |-
+        set -Cfu -- "${arg_1}"; unset -v arg_1
+        command -p printf '::remove-matcher owner=%s::\n' "${1:?}"

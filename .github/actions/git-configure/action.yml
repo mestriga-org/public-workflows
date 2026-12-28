@@ -3,7 +3,7 @@ description: Set git global configuration and environment variables
 runs:
   using: composite
   steps:
-    - name: Export variables and Write config file
+    - name: Export variables and create config file
       shell: sh
       run: |- # for git v2.98 on linux and macos
         set -Cfu
@@ -77,8 +77,10 @@ runs:
         useConfigOnly
         [worktree]
         useRelativePaths'
-    - name: Export runner debug variables
+    - name: Append config for runner debugging
       if: runner.debug
       shell: sh
       run: |-
-        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' GIT_TRACE2 true
+        >>~/.gitconfig command -p printf %s\\n \
+        '[trace2]
+        normalTarget = true'

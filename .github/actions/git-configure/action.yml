@@ -7,7 +7,7 @@ runs:
       shell: sh
       run: |- # for git v2.98 on linux and macos
         set -Cfu
-        >>"${GITHUB_ENV:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
+        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
           GIT_TERMINAL_PROMPT false \
           GIT_CEILING_DIRECTORIES "${GITHUB_WORKSPACE:?}/.."
         >~/.gitconfig command -p printf %s\\n \

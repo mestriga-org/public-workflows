@@ -1,8 +1,7 @@
 name: github-app-installation-token-create
 description: Create a GitHub App installation token from an app token
 inputs:
-  github-token:
-    required: true
+  github-token: { required: true }
   repositories: { }
   permission-contents: { }
 outputs:

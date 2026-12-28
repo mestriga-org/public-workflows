@@ -1,8 +1,7 @@
 name: git-sparse-checkout-check
 description: Validate sparse checkout paths
 inputs:
-  paths:
-    required: true
+  paths: { required: true }
 runs:
   using: composite
   steps:

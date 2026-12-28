@@ -1,8 +1,7 @@
 name: azure-cli-remove
 description: Removes temporary Azure CLI configuration directory
 inputs:
-  config-dir:
-    required: true
+  config-dir: { required: true }
 runs:
   using: composite
   steps:

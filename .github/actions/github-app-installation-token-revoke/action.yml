@@ -1,8 +1,7 @@
 name: github-app-installation-token-revoke
 description: Revoke a GitHub App installation token.
 inputs:
-  github-token:
-    required: true
+  github-token: { required: true }
 runs:
   using: composite
   steps:

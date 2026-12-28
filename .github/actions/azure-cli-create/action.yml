@@ -4,10 +4,8 @@ description: |
   Permissions can be set to the empty string.
   For az cli v2.91.0
 inputs:
-  tenant-id:
-    required: true
-  client-id:
-    required: true
+  tenant-id: { required: true }
+  client-id: { required: true }
 outputs:
   config-dir:
     value: ${{ steps.config-dir.outputs.result }}

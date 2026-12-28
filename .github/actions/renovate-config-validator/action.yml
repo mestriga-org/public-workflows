@@ -1,8 +1,7 @@
 name: renovate-config-validator
 description: Validates renovate configuration files
 inputs:
-  no-global:
-    default: false
+  no-global: { default: false }
   files: { }
 runs:
   # TODO annotations

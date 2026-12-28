@@ -1,8 +1,7 @@
 name: github-id-token
 description: Gets a GitHub OIDC ID token
 inputs:
-  audience:
-    required: true
+  audience: { required: true }
 outputs:
   id-token:
     value: ${{ steps.token.outputs.result }}

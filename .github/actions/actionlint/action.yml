@@ -57,7 +57,7 @@ runs:
         '{
           "problemMatcher": [
             {
-              "owner": "'"${GITHUB_ACTION:?}"_actionlint'",
+              "owner": "'"${GITHUB_ACTION:?}"'",
               "pattern": [
                 {
                   "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",
@@ -83,8 +83,4 @@ runs:
     - name: Remove matcher
       if: (!cancelled())
       shell: sh
-      run: command -p printf '::remove-matcher owner=%s::\n' "${GITHUB_ACTION:?}"_actionlint
-    - name: Test
-      id: buba
-      shell: sh
-      run: command -p echo "${GITHUB_ACTION:?}"
+      run: command -p printf '::remove-matcher owner=%s::\n' "${GITHUB_ACTION:?}"

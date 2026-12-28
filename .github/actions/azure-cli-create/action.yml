@@ -1,4 +1,4 @@
-name: create-azure-cli
+name: azure-cli-create
 description: |
   Logins to Azure using OIDC.
   Permissions can be set to the empty string.
@@ -31,7 +31,7 @@ runs:
       uses: $/.github/actions/github-id-token
       with:
         audience: api://AzureADTokenExchange
-    - name: Create config directory
+    - name: Create configuration directory
       id: config-dir
       shell: sh
       run: |-

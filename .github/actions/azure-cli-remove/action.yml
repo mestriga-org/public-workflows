@@ -1,4 +1,4 @@
-name: remove-azure-cli
+name: azure-cli-remove
 description: Removes temporary Azure CLI configuration directory
 inputs:
   config-dir:
@@ -12,7 +12,7 @@ runs:
       run: |-
         >&2 command -p echo Input required and not supplied: config-dir
         exit 1
-    - name: Recursively remove directory
+    - name: Recursively remove configuration directory
       env:
         arg_1: ${{ inputs.config-dir }}
       shell: sh

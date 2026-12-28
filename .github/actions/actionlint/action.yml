@@ -13,6 +13,7 @@ runs:
         # renovate: datasource=github-releases depName=kjanat/actionlint versioning=semver
         arg_VERSION: v1.17.1
         GH_TOKEN: ${{ github.token }}
+        GH_DEBUG: ${{ runner.debug }}
       shell: sh
       run: |-
         set -Cfu

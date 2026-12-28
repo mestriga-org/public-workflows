@@ -48,6 +48,7 @@ runs:
         esac
         >>${GITHUB_OUTPUT:?} command -p printf result=%s\\n "${config:?}"
     - name: Add matcher
+      id: add-matcher
       shell: sh
       run: |-
         set -Cfu
@@ -81,9 +82,6 @@ runs:
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         exec actionlint -color -config-file "${1:?}"
     - name: Remove matcher
-      if: (!cancelled())
+      if: (!cancelled()) && steps.add-matcher.outcome != 'skipped'
       shell: sh
       run: command -p printf '::remove-matcher owner=%s::\n' "${GITHUB_ACTION:?}"
-    - name: Test
-      shell: sh
-      run: env

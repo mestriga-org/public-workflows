@@ -1,4 +1,4 @@
-name: git-sparse-checkout-check-rules
+name: git-sparse-checkout-check
 description: Validate sparse checkout paths
 inputs:
   paths:

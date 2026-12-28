@@ -1,10 +1,10 @@
-name: gh-actions-lick-verify
+name: gh-actions-lock-verify
 description: Verify GitHub Actions dependency lockfile
 runs:
   using: composite
   steps:
     - name: Validate checkout
-      uses: $/.github/actions/git-sparse-checkout-check-rules
+      uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
     - name: Install

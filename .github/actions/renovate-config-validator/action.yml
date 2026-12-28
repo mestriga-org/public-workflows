@@ -28,7 +28,7 @@ runs:
     - name: Validate
       uses: docker://renovate/renovate:45.51.3@sha256:076da48788ecb91a399721106282a453fbf6d4b1013730e3f88ed3bcf1a6f27e
       env:
-        FORCE_COLOR: 3
+        FORCE_COLOR: 3 # https://nodejs.org/api/util.html#utilstyletextformat-text-options
       with:
         entrypoint: renovate-config-validator
         args: --strict ${{ case(fromJson(inputs.no-global), '--no-global ', null) }}--${{ steps.args.outputs.result }}

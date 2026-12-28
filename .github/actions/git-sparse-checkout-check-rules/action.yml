@@ -12,14 +12,18 @@ runs:
         arg_1: ${{ inputs.paths }}
       shell: bash
       run: |-
-        set -Cfu --
+        set -Cfu -- "${arg_1?}"
+        unset -v arg_1
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        unset -v path; path=$arg_1; unset -v arg_1
-        while :; do
-          IFS= read -r path || case $? in (1) break ;; (*) exit; esac
-          set -- "$@" "$path"
-        done <<EOF
-        ${path:?}
+        {
+          set --
+          unset -v path
+          while :; do
+            IFS= read -r path || case $? in (1) break ;; (*) exit; esac
+            set -- "$@" "$path"
+          done
+        } <<EOF
+        ${1:?}
         EOF
         command -p printf '%s\0' "$@" |
           exec git sparse-checkout check-rules -z |

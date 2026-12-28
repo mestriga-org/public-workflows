@@ -50,15 +50,19 @@ runs:
     - name: Add matcher
       id: matcher
       shell: sh
+      env:
+        arg_1: ${{ github.action }}
       run: |-
-        set -Cfu
+        set -Cfu -- "${arg_1?}"
+        unset -v arg_1
+        echo ${1:?}
         matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
         # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
         >>${matcher:?} command -p printf '%s\n' \
         '{
           "problemMatcher": [
             {
-              "owner": "actionlint",
+              "owner": "'"${1:?}"'",
               "pattern": [
                 {
                   "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",
@@ -78,9 +82,9 @@ runs:
       env:
         arg_1: ${{ steps.configure.outputs.result }}
       run: |-
-        set -Cfu
+        set -Cfu -- "${arg_1?}"
+        unset -v arg_1
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        set -- "$arg_1"; unset -v arg_1
         exec actionlint -color -config-file "${1:?}"
     - name: Remove matcher
       if: (!cancelled())

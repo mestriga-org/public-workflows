@@ -66,6 +66,8 @@ runs:
         allow = always
         [safe]
         bareRepository = explicit
+        [trace2]
+        normalBrief
         [transfer]
         credentialsInUrl = die
         connectivityCheck = auto
@@ -74,3 +76,8 @@ runs:
         useConfigOnly
         [worktree]
         useRelativePaths'
+    - name: Export runner debug variables
+      if: runner.debug
+      shell: sh
+      run: |-
+        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' GIT_TRACE2 true

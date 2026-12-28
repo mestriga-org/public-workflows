@@ -48,7 +48,7 @@ runs:
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}"; unset -v arg_1 arg_2 arg_3
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        exec az login -o none \
+        exec az${{ case(runner.debug, ' --debug', null) }} login -o none \
             --allow-no-subscriptions \
             --federated-token "${1:?}" \
             --service-principal \

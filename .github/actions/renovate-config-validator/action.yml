@@ -5,6 +5,7 @@ inputs:
     default: false
   files: { }
 runs:
+  # TODO annotations
   using: composite
   steps:
     - name: Require boolean no-global
@@ -29,6 +30,7 @@ runs:
       uses: docker://renovate/renovate:45.51.4@sha256:64281bb11f7badaf61b514b78b70f164a1ff3b0a0e360a0e53a96c1e8300d446
       env:
         FORCE_COLOR: 3 # https://nodejs.org/api/util.html#utilstyletextformat-text-options
+        LOG_LEVEL: ${{ case(runner.debug, 'debug', 'info') }}
       with:
         entrypoint: renovate-config-validator
-        args: --strict ${{ case(fromJson(inputs.no-global), '--no-global ', null) }}--${{ steps.args.outputs.result }}
+        args: --strict${{ case(fromJson(inputs.no-global), ' --no-global ', null) }} --${{ steps.args.outputs.result }}

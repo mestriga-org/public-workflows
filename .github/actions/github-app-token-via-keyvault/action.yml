@@ -51,6 +51,7 @@ runs:
           let signature = ''
           const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
           await exec.exec('az', [
+            ...(core.isDebug() ? ['--debug'] : []),
             'keyvault', 'key', 'sign', '-o', 'tsv', '--query', 'signature',
             '--algorithm', alg,
             '--digest', createHash('sha256').update(jwt).digest('base64'),

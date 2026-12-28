@@ -48,10 +48,9 @@ runs:
         esac
         >>${GITHUB_OUTPUT:?} command -p printf result=%s\\n "${config:?}"
     - name: Add matcher
-      id: matcher
-      shell: sh
       env:
-        arg_1: ${{ github.action }}
+        arg_1: ${{ github.action }}actionlint
+      shell: sh
       run: |-
         set -Cfu -- "${arg_1?}"
         unset -v arg_1
@@ -88,5 +87,10 @@ runs:
         exec actionlint -color -config-file "${1:?}"
     - name: Remove matcher
       if: (!cancelled())
+      env:
+        arg_1: ${{ github.action }}actionlint
       shell: sh
-      run: command -p echo '::remove-matcher owner=actionlint::'
+      run:
+        set -Cfu -- "${arg_1?}"
+        unset -v arg_1
+        command -p printf '::remove-matcher owner=%s::\n' "${1:?}"

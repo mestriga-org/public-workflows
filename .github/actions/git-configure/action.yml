@@ -67,6 +67,7 @@ runs:
         [safe]
         bareRepository = explicit
         [trace2]
+        destinationDebug = true
         normalBrief = true
         [transfer]
         credentialsInUrl = die

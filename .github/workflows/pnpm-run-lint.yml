@@ -5,8 +5,8 @@ defaults: { run: { shell: sh } }
 env: { DO_NOT_TRACK: 1 }
 permissions: { }
 jobs:
-  # TODO: lockfile.includeResolutionSettings (should be required) (but i cannot require)
   # TODO: audit
+  # Note: colors cannot be safely enabled in Github Actions
   pnpm-run-lint:
     permissions: { contents: read }
     timeout-minutes: 3

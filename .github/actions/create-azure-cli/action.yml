@@ -24,10 +24,8 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v result
-        result=$(exec mktemp -dp "${RUNNER_TEMP:?}" --suffix=.azure)
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
-            result "${result:?}"
+        unset -v result; result=$(exec mktemp -dp "${RUNNER_TEMP:?}" --suffix=.azure)
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
     - name: Login Azure CLI
       env:
         arg_1: ${{ steps.id-token.outputs.token }}

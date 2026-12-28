@@ -14,9 +14,9 @@ runs:
       run: |-
         set -Cfu -o posix -- "${arg_1?}"; unset -v arg_1
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        unset -v path
         {
             set --
-            unset -v path
             while :; do
                 IFS= read -r path || case $? in (1) break ;; (*) exit; esac
                 set -- "$@" "$path"

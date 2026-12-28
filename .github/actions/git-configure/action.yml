@@ -10,7 +10,7 @@ runs:
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false \
             GIT_CEILING_DIRECTORIES "${GITHUB_WORKSPACE:?}/.."
-        >~/.gitconfig command -p printf %s\\n \
+        >~/.gitconfig command -p printf '%s\n' \
         '[checkout]
         workers = 0
         [color]
@@ -81,6 +81,5 @@ runs:
       if: runner.debug
       shell: sh
       run: |-
-        >>~/.gitconfig command -p printf %s\\n \
-        '[trace2]
-        normalTarget = true'
+        set -Cfu
+        >>~/.gitconfig command -p printf '%s\n' '[trace2]' 'normalTarget = true'

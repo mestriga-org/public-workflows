@@ -71,4 +71,4 @@ jobs:
         run: |-
           set -Cfu
           unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-          exec pnpm --color --dir . pm --aggregate-output --fail-if-no-match -r run -- lint
+          exec pnpm --dir . pm --aggregate-output --fail-if-no-match -r run -- lint

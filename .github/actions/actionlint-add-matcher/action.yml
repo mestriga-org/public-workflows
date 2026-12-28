@@ -1,22 +1,24 @@
 name: actionlint-add-matcher
-description: Register problema matcher for actionlint
+description: Register problem matcher for actionlint
 outputs:
   owner:
-    value: ${{ github.action }}
+    value: ${{ steps.add-matcher.owner }}
 runs:
   using: composite
   steps:
     - name: Add matcher
+      id: add-matcher
       shell: sh
       run: |-
         set -Cfu
+        unset -v owner; owner=${GITHUB_ACTION:?}
         unset -v matcher; matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
         # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
         >>${matcher:?} command -p printf '%s\n' \
         '{
           "problemMatcher": [
             {
-              "owner": "'"${GITHUB_ACTION:?}"'",
+              "owner": "'"${owner:?}"'",
               "pattern": [
                 {
                   "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",
@@ -30,5 +32,5 @@ runs:
             }
           ]
         }'
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' owner "${owner:?}"
         command -p printf '::add-matcher::%s\n' "${matcher:?}"
-        echo "${GITHUB_ACTION:?}"

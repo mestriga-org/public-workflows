@@ -12,8 +12,7 @@ runs:
         arg_1: ${{ inputs.paths }}
       shell: bash
       run: |-
-        set -Cfu -- "${arg_1?}"
-        unset -v arg_1
+        set -Cfu -o posix -- "${arg_1?}"; unset -v arg_1
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         {
           set --

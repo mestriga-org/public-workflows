@@ -11,10 +11,8 @@ runs:
         arg_1: ${{ inputs.config-dir }}
       shell: sh
       run: |-
-        set -Cfu -- "${arg_1?}"
-        unset -v arg_1
+        set -Cfu -- "${arg_1?}"; unset -v arg_1
         case ${1:?} in (*.azure) ;; (*) command -p false; esac
-        unset -v dirname
-        dirname=$(command -p dirname -- "${1:?}")
+        unset -v dirname; dirname=$(command -p dirname -- "${1:?}")
         command -p [ "${dirname:?}" -ef "${RUNNER_TEMP:?}" ]
         command -p rm -R -- "${1:?}"

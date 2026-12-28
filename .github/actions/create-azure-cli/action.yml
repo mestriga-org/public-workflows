@@ -36,8 +36,7 @@ runs:
         AZURE_CONFIG_DIR: ${{ steps.config-dir.outputs.result }}
       shell: sh
       run: |-
-        set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}"
-        unset -v arg_1 arg_2 arg_3
+        set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}"; unset -v arg_1 arg_2 arg_3
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         exec az login -o none \
           --allow-no-subscriptions \

@@ -39,7 +39,7 @@ jobs:
                   shift
               done
               command -p echo EOF
-          } >>$GITHUB_OUTPUT
+          } >>"$GITHUB_OUTPUT"
       - name: Validate Renovate presets
         uses: $/.github/actions/renovate-config-validator
         with:

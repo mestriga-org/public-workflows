@@ -2,7 +2,7 @@ name: actionlint-add-matcher
 description: Register problem matcher for actionlint
 outputs:
   owner:
-    value: ${{ steps.add-matcher.owner }}
+    value: ${{ steps.add-matcher.outputs.owner }}
 runs:
   using: composite
   steps:

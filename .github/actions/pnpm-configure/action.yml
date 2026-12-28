@@ -26,3 +26,9 @@ runs:
         shellEmulator: true
         trustPolicy: no-downgrade
         verifyDepsBeforeRun: error'
+    - name: Write config for runner debugging
+      if: runner.debug
+      shell: sh
+      run: |-
+        set -Cfu
+        >>~/.config/pnpm/config.yaml command -p printf %s\\n 'logLevel: debug'

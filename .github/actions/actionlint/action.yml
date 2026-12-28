@@ -48,6 +48,10 @@ runs:
             require-job-timeout: true'
         esac
         >>"${GITHUB_OUTPUT:?}" command -p printf result=%s\\n "${config:?}"
+    - name: Add problem matcher
+      id: matcher
+      shell: sh
+      run: command -p printf '::add-matcher::%s\n' "${GITHUB_ACTION_PATH:?}"/actionlint-matcher.json
     - name: Run
       shell: sh
       env:
@@ -57,3 +61,7 @@ runs:
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         set -- "$arg_1"; unset -v arg_1
         exec actionlint -color -config-file "${1:?}"
+    - name: Remove problem matcher
+      if: (!cancelled()) && steps.matcher.outcome == 'success'
+      shell: sh
+      run: command -p echo '::remove-matcher owner=actionlint::'

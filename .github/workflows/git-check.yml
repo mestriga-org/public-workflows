@@ -38,8 +38,7 @@ jobs:
             run: |-
               set -Cfu
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-              command git grep --cached -qIP -e \\c@ -- ||
-                  case $? in (1) exit 0 ;; (*) exit; esac
+              command git grep --cached -qIP -e \\c@ -- || case $? in (1) exit 0 ;; (*) exit; esac
               >&2 command -p echo Null byte in text file.
               exit 1
           - name: Check excludes
@@ -52,7 +51,6 @@ jobs:
             run: |-
               set -Cfu -o posix
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-              shopt -s lastpipe
               exec git -c core.quotePath= \
                   ls-files -ci --exclude-standard -- | {
                   unset -v -- path
@@ -68,7 +66,6 @@ jobs:
             run: |-
               set -Cfu -o posix
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-              shopt -s lastpipe
               exec git -c core.quotePath= \
                   ls-files -c --format='.%(eolinfo:index)%x09.%(eolattr)%x09%(path)' -- | {
                   unset -v -- info attr path

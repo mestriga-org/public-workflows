@@ -53,7 +53,6 @@ runs:
       run: |-
         set -Cfu
         matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        command -p printf '::add-matcher::%s\n' "${matcher:?}"
         # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
         >>${matcher:?} command -p printf '%s\n' \
         '{
@@ -73,6 +72,7 @@ runs:
             }
           ]
         }'
+        command -p printf '::add-matcher::%s\n' "${matcher:?}"
     - name: Run
       shell: sh
       env:

@@ -6,6 +6,12 @@ inputs:
 runs:
   using: composite
   steps:
+    - name: Require config-dir
+      if: (!inputs.config-dir)
+      shell: sh
+      run: |-
+        >&2 command -p echo Input required and not supplied: config-dir
+        exit 1
     - name: Recursively remove directory
       env:
         arg_1: ${{ inputs.config-dir }}

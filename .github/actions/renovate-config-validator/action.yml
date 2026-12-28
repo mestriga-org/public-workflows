@@ -7,7 +7,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Validate no-global
+    - name: Require boolean no-global
       if: (!contains(fromJson('["true", "false"]'), toJson(fromJson(inputs.no-global))))
       shell: sh
       run: exit 1

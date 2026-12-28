@@ -1,13 +1,13 @@
 name: create-github-app-installation-token
 description: Create a GitHub App installation token from an app token
 inputs:
-  app-token:
+  github-token:
     required: true
   repositories: { }
   permission-contents: { }
 outputs:
-  token:
-    value: ${{ steps.token.outputs.result }}
+  github-token:
+    value: ${{ steps.installation-token.outputs.result }}
 runs:
   using: composite
   steps:
@@ -35,13 +35,13 @@ runs:
           }
           return Object.fromEntries(entries)
     - name: Create token
-      id: token
+      id: installation-token
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       env:
         INPUT_REPOSITORIES: ${{ inputs.repositories }}
         INPUT_PERMISSIONS: ${{ steps.permissions.outputs.result }}
       with:
-        github-token: ${{ inputs.app-token }}
+        github-token: ${{ inputs.github-token }}
         result-encoding: string
         retries: 3
         script: |-

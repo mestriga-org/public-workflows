@@ -12,7 +12,7 @@ inputs:
   azure-key-vault-name:
     required: true
 outputs:
-  token:
+  github-token:
     value: ${{ steps.app-token.outputs.result }}
 runs:
   using: composite

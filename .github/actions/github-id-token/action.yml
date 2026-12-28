@@ -4,13 +4,13 @@ inputs:
   audience:
     required: true
 outputs:
-  token:
-    value: ${{ steps.id-token.outputs.result }}
+  id-token:
+    value: ${{ steps.token.outputs.result }}
 runs:
   using: composite
   steps:
     - name: Get GitHub ID token
-      id: id-token
+      id: token
       uses: actions/github-script@v9.0.0 # zizmor: ignore[unpinned-uses]
       env:
         INPUT_AUDIENCE: ${{ inputs.audience }}

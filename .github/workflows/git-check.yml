@@ -21,7 +21,7 @@ jobs:
           # https://docs.github.com/repositories/working-with-files/managing-large-files/about-large-files-on-github#file-size-limits
           filter: blob:limit=100m
       - parallel:
-          - name: Check whitespace attribute
+          - name: Check conflict markers and whitespace errors
             # can perform on tree with diff tree setting attr-source
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
@@ -31,7 +31,7 @@ jobs:
               unset -v parent; parent=$(command git hash-object -t tree -- /dev/null)
               exec git -c core.whitespace=tabwidth=1,indent_with_nontab \
                   diff-index --color --cached --check "${parent:?}" --
-          - name: Check diff attributes
+          - name: Check diff text
             # can perform on tree with git grep by setting attr-source
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
@@ -41,7 +41,7 @@ jobs:
               command git grep --cached -qIP -e \\c@ -- || case $? in (1) exit 0 ;; (*) exit; esac
               >&2 command -p echo Null byte in text file.
               exit 1
-          - name: Check excludes
+          - name: Check exclusions
             # cannot be performed on tree because:
             # - exclude-standard is not available in ls-tree
             # - ignore patterns are never retrieved from trees
@@ -58,7 +58,7 @@ jobs:
                   >&2 command -p printf 'Ignored file: %s'\\n "${path:?}"
                   exit 1
               }
-          - name: Check text attributes
+          - name: Check EOL
             # cannot be performed on a tree because ls-tree --format does not support %(eolinfo)
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true

@@ -31,29 +31,29 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v result
-        for result in .github/actionlint.yaml .github/actionlint.yml; do
-            if command -p [ -e "${result:?}" ]s
+        unset -v config
+        for config in .github/actionlint.yaml .github/actionlint.yml; do
+            if command -p [ -e "${config:?}" ]s
             then break
             else case $? in (1) ;; (*) exit; esac
             fi
-            result=
+            config=
         done
-        case $result in ('')
-            result=$(exec mktemp -p "${RUNNER_TEMP:?}")
-            >>${result:?} command -p printf '%s\n' \
+        case $config in ('')
+            config=$(exec mktemp -p "${RUNNER_TEMP:?}")
+            >>${config:?} command -p printf '%s\n' \
         'policy:
           disallow-suppressions: true
           require-job-timeout: true'
         esac
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' config "${config:?}"
     - name: Add matcher
       uses: $/.github/actions/actionlint-add-matcher
       id: add-matcher
     - name: Run
       shell: sh
       env:
-        arg_1: ${{ steps.configure.outputs.result }}
+        arg_1: ${{ steps.configure.outputs.config }}
       run: |-
         set -Cfu -- "${arg_1?}"; unset -v arg_1
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL

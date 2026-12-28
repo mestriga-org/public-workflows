@@ -13,9 +13,8 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v result; result=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
-        >>${result:?} command -p printf %s\\n \
+        unset -v config; config=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        >>${config:?} command -p printf %s\\n \
         'rules:
           ref-confusion:
             disable: true
@@ -24,13 +23,14 @@ runs:
               policies:
                 mestriga-org/github-workflows/*: ref-pin
                 mestriga-org/public-workflows/*: ref-pin'
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' config "${config:?}"
     - name: Run
       uses: zizmorcore/zizmor-action@v0.9.2 # zizmor: ignore[unpinned-uses]
       # neither action inputs nor environment variables can be used to set zizmor --verbose
       with:
         advanced-security: false
         annotations: true
-        config: ${{ steps.config.outputs.result }}
+        config: ${{ steps.config.outputs.config }}
         # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1

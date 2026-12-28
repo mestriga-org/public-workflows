@@ -1,5 +1,5 @@
-name: az-configure
-description: Set azure cli configuration environment variables
+name: azure-cli-configure
+description: Set Azure CLI configuration environment variables
 runs:
   using: composite
   steps:

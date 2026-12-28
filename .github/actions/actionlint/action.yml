@@ -48,19 +48,16 @@ runs:
         esac
         >>${GITHUB_OUTPUT:?} command -p printf result=%s\\n "${config:?}"
     - name: Add matcher
-      env:
-        arg_1: ${{ github.action }}_actionlint
       shell: sh
       run: |-
-        set -Cfu -- "${arg_1?}"
-        unset -v arg_1
-        matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        set -Cfu -- "${arg_1?}"; unset -v arg_1
+        unset -v matcher; matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
         # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
         >>${matcher:?} command -p printf '%s\n' \
         '{
           "problemMatcher": [
             {
-              "owner": "'"${1:?}"'",
+              "owner": "'"${GITHUB_ACTION:?}"_actionlint'",
               "pattern": [
                 {
                   "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",
@@ -80,16 +77,10 @@ runs:
       env:
         arg_1: ${{ steps.configure.outputs.result }}
       run: |-
-        set -Cfu -- "${arg_1?}"
-        unset -v arg_1
+        set -Cfu -- "${arg_1?}"; unset -v arg_1
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         exec actionlint -color -config-file "${1:?}"
     - name: Remove matcher
       if: (!cancelled())
-      env:
-        arg_1: ${{ github.action }}_actionlint
       shell: sh
-      run: |-
-        set -Cfu -- "${arg_1?}"
-        unset -v arg_1
-        command -p printf '::remove-matcher owner=%s::\n' "${1:?}"
+      run: command -p printf '::remove-matcher owner=%s::\n' "${GITHUB_ACTION:?}"_actionlint

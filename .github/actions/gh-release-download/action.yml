@@ -1,6 +1,7 @@
 name: gh-release-download
-description: Download github release asset
-# TODO remove dir when extraction failed
+description:
+  Downloads a github release asset.
+  Does not retry on failures.
 # TODO hardlink, symlink and attribute processing
 inputs:
   repo: { required: true }
@@ -16,27 +17,19 @@ runs:
     - name: Require repo
       if: (!inputs.repo)
       shell: sh
-      run: |-
-        >&2 command -p echo Input required and not supplied: repo
-        exit 1
+      run: ">&2 command -p echo 'Input required and not supplied: repo; exit 1"
     - name: Require tool
       if: (!inputs.tool)
       shell: sh
-      run: |-
-        >&2 command -p echo Input required and not supplied: tool
-        exit 1
+      run: ">&2 command -p echo 'Input required and not supplied: tool; exit 1"
     - name: Require version
       if: (!inputs.version)
       shell: sh
-      run: |-
-        >&2 command -p echo Input required and not supplied: version
-        exit 1
+      run: ">&2 command -p echo 'Input required and not supplied: version; exit 1"
     - name: Require dest
       if: (!inputs.dest)
       shell: sh
-      run: |-
-        >&2 command -p echo Input required and not supplied: dest
-        exit 1
+      run: ">&2 command -p echo 'Input required and not supplied: dest; exit 1"
     - name: Create temporary file
       id: temp-file
       uses: $/.github/actions/mktemp
@@ -50,7 +43,8 @@ runs:
         arg_4: ${{ inputs.version }}
       shell: sh
       run: |-
-        set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}" "${arg_4?}"; unset -v arg_1 arg_2 arg_3 arg_4
+        set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}" "${arg_4?}"
+        unset -v arg_1 arg_2 arg_3 arg_4
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         command -p pathchk -pP "${3:?}"
         case ${3:?} in (*/*|*_*|*.*) command -p false; esac
@@ -74,6 +68,4 @@ runs:
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.path }}
-      run: |-
-        set -Cfu -- "${arg_1?}"; unset -v arg_1
-        command -p rm -- "${1:?}"
+      run: set -Cfu -- "${arg_1?}"; unset -v arg_1; command -p rm -- "${1:?}"

@@ -8,9 +8,7 @@ runs:
     - name: Require paths
       if: (!inputs.paths)
       shell: sh
-      run: |-
-        >&2 command -p echo Input required and not supplied: paths
-        exit 1
+      run: ">&2 command -p echo 'Input required and not supplied: repo; exit 1"
     - name: Validate checkout
       env:
         GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true

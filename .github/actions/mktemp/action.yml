@@ -17,8 +17,9 @@ runs:
       shell: sh
       run: |-
         set -Cfu
+        unset -v delim; delim=$(exec /usr/bin/uuidgen)
         {
-          command -p echo 'result<<EOF'
+          command -p printf 'result<<%s\n' "${delim:?}"
           command /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"
-          command -p echo EOF
+          command -p printf '%s\n' "${delim:?}"
         }>>${GITHUB_OUTPUT:?}

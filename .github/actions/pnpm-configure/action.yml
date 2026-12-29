@@ -5,18 +5,18 @@ description:
 runs:
   using: composite
   steps:
-    - name: Create configuration directory
+    - name: Validate $PNPM_CONFIG_HOME
+      if: env.PNPM_CONFIG_HOME
+      shell: sh
+      run: exit 1
+    - name: Write global pnpm config file
       shell: sh
       run: |-
         set -Cfu
-        CDPATH='' cd -- ~/.config/
+        CDPATH='' cd -- "${XDG_CONFIG_HOME:?}"/
         command -p mkdir -p pnpm
-    - name: Write configuration file
-      shell: sh
-      run: |-
-        set -Cfu
         # shellcheck disable=SC2016
-        >~/.config/pnpm/config.yaml command -p printf '%s\n' \
+        >pnpm/config.yaml command -p printf '%s\n' \
         'bail: false
         engineStrict: true
         fetchRetryMaxtimeout: 10000
@@ -30,9 +30,9 @@ runs:
         shellEmulator: true
         trustPolicy: no-downgrade
         verifyDepsBeforeRun: error'
-    - name: Append debug logging configuration
+    - name: Append runner debugging mode settting to pnpm global config file
       if: runner.debug
       shell: sh
       run: |-
         set -Cfu
-        >>~/.config/pnpm/config.yaml command -p printf '%s\n' 'logLevel: debug'
+        >>"${XDG_CONFIG_HOME:?}"/pnpm/config.yaml command -p printf '%s\n' 'logLevel: debug'

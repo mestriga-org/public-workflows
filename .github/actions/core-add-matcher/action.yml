@@ -1,5 +1,5 @@
-name: core-remove-matcher
-description: Removes a problem matcher
+name: core-add-matcher
+description: Registers a problem matcher
 inputs:
   matcher: { required: true }
 runs:

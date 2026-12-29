@@ -22,7 +22,7 @@
 - worflows that use other workflows have invalid syntax if any used workflow has invalid syntax
 - workflows, reusable or not, need strictly to be in /.github/workflows, while actions can be anywhere
 
-# Input types
+# Inputs
 
 - names are matches case insensitively
 - For workflow_call:
@@ -31,6 +31,8 @@
 - For actions:
    - YAML values are coerced to strings after evaluation
    - case specified in the caller is preserved
+   - all defined inputs are present (not possible to differentiate empty from missing)
+   - uknown inputs are accepted with a runtime warning
 - actions-core getInput, getBooleanInput and getMultilineInput:
   - normalize name by replacing spaces with underscores and uppercasing
   - get process env var named `INPUT_${normalizedName}`, or '' if env var is undefined

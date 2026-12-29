@@ -37,7 +37,7 @@ runs:
         strict-collection: true
         version: 1.33.1
     - name: Remove temporary file
-      if: (!cancelled()) && steps.temp-file.outputs.result
+      if: (!cancelled()) && steps.temp-file.outputs.path
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.path }}

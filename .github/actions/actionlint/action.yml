@@ -46,7 +46,7 @@ runs:
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        exec "${1:?}"/actionlint ${{ case(!runner.debug, null, '-debug ') }}-color -config-file "${2:?}"
+        exec "${1:?}"/actionlint${{ case(!runner.debug, '', ' -debug') }} -color -config-file "${2:?}"
     - name: Remove matcher
       if: always() && steps.add-matcher.outputs.owner
       uses: $/.github/actions/core-remove-matcher

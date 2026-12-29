@@ -32,4 +32,4 @@ runs:
         LOG_LEVEL: ${{ case(!runner.debug, 'info', 'debug') }}
       with:
         entrypoint: renovate-config-validator
-        args: --strict${{ case(fromJson(inputs.no-global), ' --no-global ', null) }} --${{ steps.args.outputs.result }}
+        args: --strict${{ case(fromJson(inputs.no-global), ' --no-global ', '') }} --${{ steps.args.outputs.result }}

@@ -46,7 +46,7 @@ runs:
         arg_1: ${{ steps.download-dir.outputs.path }}
         arg_2: ${{ steps.config.outputs.result }}
       run: |-
-        set -Cfu
+        set -Cfu "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         . "${GITHUB_ACTION_PATH}"/../include.sh
         stop_commands
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL

@@ -1,11 +1,17 @@
 name: mktemp
 description: Creates a temporary file
+inputs:
+  directory: { default: false }
 outputs:
   path:
     value: ${{ steps.mktemp.outputs.result }}
 runs:
   using: composite
   steps:
+    - name: Require boolean directory
+      if: (!contains(fromJson('["true", "false"]'), toJson(fromJson(inputs.directory))))
+      shell: sh
+      run: exit 1
     - name: Create
       id: mktemp
       shell: sh
@@ -13,6 +19,6 @@ runs:
         set -Cfu
         {
           command -p echo 'result<<EOF'
-          command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
+          command /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', null) }}p "${RUNNER_TEMP:?}"
           command -p echo EOF
         }>>${GITHUB_OUTPUT:?}

@@ -8,7 +8,7 @@ inputs:
   version: { required: true }
 outputs:
   dest-dir:
-    value: ${{ steps.dest-dir.outputs.result }}
+    value: ${{ steps.dest-dir.outputs.path }}
 runs:
   using: composite
   steps:
@@ -55,19 +55,14 @@ runs:
         CLICOLOR_FORCE=1 exec gh release -R "${2:?}" verify-asset -- v"${4:?}" "${1:?}"
     - name: Create destination directory
       id: dest-dir
-      shell: sh
-      run: |-
-        set -Cfu
-        {
-          command -p echo 'result<<EOF'
-          command /usr/bin/mktemp -dp "${RUNNER_TEMP:?}"
-          command -p echo EOF
-        }>>${GITHUB_OUTPUT:?}
+      uses: $/.github/actions/mktemp
+      with:
+        directory: true
     - name: Extract
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.path }}
-        arg_2: ${{ steps.dest-dir.outputs.result }}
+        arg_2: ${{ steps.dest-dir.outputs.path }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL

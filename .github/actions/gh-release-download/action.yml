@@ -8,7 +8,7 @@ inputs:
   version: { required: true }
 outputs:
   dest-dir:
-    value: ${{ steps.download.outputs.dest }}
+    value: ${{ steps.dest-dir.outputs.result }}
 runs:
   using: composite
   steps:
@@ -30,30 +30,56 @@ runs:
       run: |-
         >&2 command -p echo Input required and not supplied: version
         exit 1
+    - name: Create temporary file
+      id: temp-file
+      shell: sh
+      run: |-
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        unset -v result; result=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
     - name: Download
-      id: download
       env:
         GH_DEBUG: ${{ runner.debug }}
         GH_TOKEN: ${{ github.token }}
-        arg_1: ${{ inputs.repo }}
-        arg_2: ${{ inputs.tool }}
-        arg_3: ${{ inputs.version }}
+        arg_1: ${{ steps.temp-file.outputs.result  }}
+        arg_2: ${{ inputs.repo }}
+        arg_3: ${{ inputs.tool }}
+        arg_4: ${{ inputs.version }}
       shell: sh
       run: |-
-        # TODO isolate gh env vars
-        set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}"; unset -v arg_1 arg_2 arg_3
+        set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}" "${arg_4?}"; unset -v arg_1 arg_2 arg_3 arg_4
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        command -p pathchk -pP "${2:?}"
-        case ${2:?} in (*/*|*_*|*.*) command -p false; esac
         command -p pathchk -pP "${3:?}"
-        case ${3:?} in (*/*|*_*|.*|*.|*..*) command -p false; esac
+        case ${3:?} in (*/*|*_*|*.*) command -p false; esac
+        command -p pathchk -pP "${4:?}"
+        case ${4:?} in (*/*|*_*|.*|*.|*..*) command -p false; esac
         unset v os; case ${RUNNER_OS:?} in (Linux) os=linux ;; (*) command -p false; esac
         unset v arch; case ${RUNNER_ARCH:?} in (X64) arch=amd64 ;; (*) command -p false; esac
-        unset -v tempfile; tempfile=
-        trap 'case ${tempfile?} in ("") ;; (*) command -p rm -- "${tempfile:?}"; esac' EXIT
-        tempfile=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        CLICOLOR_FORCE=1 command gh release -R "${1:?}" download --clobber -O "${tempfile:?}" -p "${2:?}"_"${3:?}"_"${os:?}"_"${arch:?}".tar.gz -- v"${3:?}"
-        CLICOLOR_FORCE=1 command gh release -R "${1:?}" verify-asset -- v"${3:?}" "${tempfile:?}"
-        unset -v dest; dest=$(exec mktemp -dp "${RUNNER_TEMP:?}")
-        command tar -C "${dest:?}" -xkf "${tempfile:?}" --
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' dest "${dest:?}"
+        CLICOLOR_FORCE=1 command gh release -R "${2:?}" download --clobber -O "${1:?}" -p "${3:?}"_"${4:?}"_"${os:?}"_"${arch:?}".tar.gz -- v"${4:?}"
+        CLICOLOR_FORCE=1 exec gh release -R "${2:?}" verify-asset -- v"${4:?}" "${1:?}"
+    - name: Create destination directory
+      id: dest-dir
+      shell: sh
+      run: |-
+        set -Cfu
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        unset -v result; result=$(exec mktemp -dp "${RUNNER_TEMP:?}")
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
+    - name: Extract
+      shell: sh
+      env:
+        arg_1: ${{ steps.temp-file.outputs.result }}
+        arg_2: ${{ steps.dest-dir.outputs.result }}
+      run: |-
+        set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        command tar -C "${2:?}" -xkf "${1:?}" --
+    - name: Remove temporary file
+      if: (!cancelled()) && steps.temp-file.outputs.result
+      shell: sh
+      env:
+        arg_1: ${{ steps.temp-file.outputs.result }}
+      run:
+        set -Cfu -- "${arg_1?}"; unset -v arg_1
+        command -p rm -- "${1:?}"

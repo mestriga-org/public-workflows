@@ -50,7 +50,7 @@ runs:
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
-        command -p printf ''::stop-commands::%s\n' "${tooken:?}"
+        command -p printf '::stop-commands::%s\n' "${tooken:?}"
         exec "${1:?}"/actionlint${{ case(!runner.debug, '', ' -debug') }} -color -config-file "${2:?}"
     - name: Remove problem matcher
       if: always() && steps.add-matcher.outcome != 'skipped'

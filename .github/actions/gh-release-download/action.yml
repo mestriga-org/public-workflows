@@ -1,0 +1,59 @@
+name: gh-release-download
+description: Download github release asset
+# TODO remove dir when extraction failed
+# TODO hardlink, symlink and attribute processing
+inputs:
+  repo: { required: true }
+  tool: { required: true }
+  version: { required: true }
+outputs:
+  dest:
+    value: ${{ steps.download.dest }}
+runs:
+  using: composite
+  steps:
+    - name: Require repo
+      if: (!inputs.repo)
+      shell: sh
+      run: |-
+        >&2 command -p echo Input required and not supplied: repo
+        exit 1
+    - name: Require tool
+      if: (!inputs.tool)
+      shell: sh
+      run: |-
+        >&2 command -p echo Input required and not supplied: tool
+        exit 1
+    - name: Require version
+      if: (!inputs.version)
+      shell: sh
+      run: |-
+        >&2 command -p echo Input required and not supplied: version
+        exit 1
+    - name: Download
+      id: download
+      env:
+        GH_DEBUG: ${{ runner.debug }}
+        GH_TOKEN: ${{ github.token }}
+        arg_1: ${{ inputs.repo }}
+        arg_2: ${{ inputs.tool }}
+        arg_3: ${{ inputs.version }}
+      shell: sh
+      run: |-
+        # TODO isolate gh env vars
+        set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}"; unset -v arg_1 arg_2 arg_3
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        command -p pathchk -pP "${2:?}"
+        case ${2:?} in (*/*|*_*|*.*) command -p false; esac
+        command -p pathchk -pP "${3:?}"
+        case ${3:?} in (*/*|*_*|.*|*.|*..*) command -p false; esac
+        unset v os; case ${RUNNER_OS:?} in (Linux) os=linux ;; (*) command -p false; esac
+        unset v arch; case ${RUNNER_ARCH:?} in (X64) arch=amd64 ;; (*) command -p false; esac
+        unset -v tempfile; tempfile=
+        trap 'case ${tempfile?} in ("") ;; (*) command -p rm -- "${tempfile:?}"; esac' EXIT
+        tempfile=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        CLICOLOR_FORCE=1 command gh release -R "${1:?}" download --clobber -O "${tempfile:?}" -p "${2:?}"_"${3:?}"_"${os:?}"_"${arch:?}".tar.gz -- v"${3:?}"
+        CLICOLOR_FORCE=1 command gh release -R "${1:?}" verify-asset -- v"${3:?}" "${tempfile:?}"
+        unset -v dest; dest=$(exec mktemp -dp "${RUNNER_TEMP:?}")
+        command tar -C "${dest:?}" -xkf "${tempfile:?}" --
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' dest "${dest:?}"

@@ -7,26 +7,12 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Install
-      env:
-        env:
-        # renovate: datasource=github-releases depName=kjanat/actionlint versioning=semver
-        arg_VERSION: v1.17.1
-        GH_TOKEN: ${{ github.token }}
-        GH_DEBUG: ${{ runner.debug }}
-      shell: sh
-      run: |-
-        set -Cfu
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        set -- "$arg_VERSION"; unset -v arg_VERSION
-        unset -v repo; readonly repo=kjanat/actionlint
-        unset -v tempfile; tempfile=
-        trap 'case ${tempfile?} in ("") ;; (*) command -p rm -- "${tempfile:?}"; esac' EXIT
-        tempfile=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        CLICOLOR_FORCE=1 command gh release -R "${repo:?}" download --clobber -O "${tempfile:?}" -p actionlint_*_linux_amd64.tar.gz -- "${1:?}"
-        CLICOLOR_FORCE=1 command gh release -R "${repo:?}" verify-asset -- "${1:?}" "${tempfile:?}"
-        (CDPATH='' cd -- ~/; command -p mkdir -p .local/bin)
-        command tar -C ~/.local/bin -xzf "${tempfile:?}" -- actionlint
+    - name: Download
+      uses: $/.github/actions/gh-release-download
+      with:
+        repo: kjanat/actionlint
+        tool: actionlint
+        version: 1.17.1
     - name: Configure
       id: configure
       shell: sh
@@ -54,11 +40,12 @@ runs:
     - name: Run
       shell: sh
       env:
-        arg_1: ${{ steps.configure.outputs.config }}
+        arg_1: ${{ steps.download.outputs.dest }}
+        arg_2: ${{ steps.configure.outputs.config }}
       run: |-
-        set -Cfu -- "${arg_1?}"; unset -v arg_1
+        set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        exec actionlint${{ case(!runner.debug, null, ' -debug') }} -color -config-file "${1:?}"
+        exec "${1:?}"${{ case(!runner.debug, null, ' -debug') }} -color -config-file "${2:?}"
     - name: Remove matcher
       if: (!cancelled()) && steps.add-matcher.outcome != 'skipped'
       shell: sh

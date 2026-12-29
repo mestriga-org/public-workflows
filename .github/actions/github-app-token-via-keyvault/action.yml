@@ -25,7 +25,7 @@ runs:
         result-encoding: string
         script: |-
           const [
-            assert,
+            { default: assert },
             { TextDecoder },
             { createHash }
           ] = await Promise.all([

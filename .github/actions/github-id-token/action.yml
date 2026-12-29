@@ -17,7 +17,7 @@ runs:
         result-encoding: string
         retries: 3
         script: |-
-          const assert = await import('node:assert/strict')
+          const { default: assert } = await import('node:assert/strict')
           const token = await core.getIDToken(
             core.getInput('audience', { required: true, trimWhitespace: false })
           )

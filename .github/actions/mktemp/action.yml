@@ -12,10 +12,6 @@ runs:
       if: (!contains(fromJson('["true", "false"]'), toJson(fromJson(inputs.directory))))
       shell: sh
       run: exit 1
-    - name: Validate runner temp
-      if: contains(runner.temp, fromJSON('"\n"'))
-      shell: sh
-      run: exit 1
     - name: Create
       id: mktemp
       shell: sh

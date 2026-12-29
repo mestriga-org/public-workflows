@@ -17,7 +17,7 @@ runs:
         INPUT_INPUTS: ${{ toJson(inputs) }}
       with:
         script: |-
-          const assert = await import('node:assert/strict')
+          const { default: assert } = await import('node:assert/strict')
           var inputs = JSON.parse(process.env.INPUT_INPUTS)
           assert.equal(typeof inputs, 'object')
           var entries = new Map()
@@ -44,7 +44,7 @@ runs:
         result-encoding: string
         retries: 3
         script: |-
-          const assert = await import('node:assert/strict')
+          const { default: assert } = await import('node:assert/strict')
           const { data: { id } } =
             await github.rest.apps.getRepoInstallation({
               ...context.repo

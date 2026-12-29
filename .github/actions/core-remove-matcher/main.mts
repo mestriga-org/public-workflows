@@ -18,5 +18,5 @@ function escapeData(data: string) {
 }
 const owner = process.env['INPUT_OWNER']
 assert.notEqual(owner, undefined)
-// if (owner === '') throw new Error('Input required and not supplied: owner')
+if (owner === '') throw new Error('Input required and not supplied: owner')
 process.stdout.write(`::remove-matcher owner=${ escapeData(owner) }::${EOL}`)

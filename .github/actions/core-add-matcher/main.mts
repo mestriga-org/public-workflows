@@ -18,5 +18,5 @@ function escapeValue(value: string) {
 }
 const matcher = process.env['INPUT_MATCHER']
 assert.notEqual(matcher, undefined)
-// if (matcher === '') throw new Error('Input required and not supplied: matcher')
+if (matcher === '') throw new Error('Input required and not supplied: matcher')
 process.stdout.write(`::add-matcher::${ escapeValue(matcher) }${EOL}`)

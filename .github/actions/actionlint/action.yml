@@ -40,11 +40,6 @@ runs:
       with:
         # from from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
         matcher: ${{ github.action_path }}/actionlint-matcher.json
-    - name: Add matcher failure
-      uses: $/.github/actions/core-add-matcher
-      with:
-        # from from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
-        matcher: ''
     - name: Run
       shell: sh
       env:
@@ -59,11 +54,6 @@ runs:
       uses: $/.github/actions/core-remove-matcher
       with:
         owner: actionlint
-    - name: Remove matcher failure
-      if: always() && steps.add-matcher.outcome != 'skipped'
-      uses: $/.github/actions/core-remove-matcher
-      with:
-        owner: ''
     - name: Remove download directory
       if: (!cancelled()) && steps.download-dir.outcome == 'success'
       shell: sh

@@ -1,7 +1,7 @@
 name: core-add-matcher
-description: Registers a problem matcher
+description: Adds an issue matcher
 inputs:
-  matcher: { required: true }
+  data: { required: true }
 runs:
   using: node24
   main: main.mts

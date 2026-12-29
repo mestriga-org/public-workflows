@@ -1,7 +1,7 @@
 name: core-remove-matcher
-description: Removes a problem matcher
+description: Removes an issue matcher
 inputs:
-  owner: { required: true }
+  data: { required: true }
 runs:
   using: node24
   main: main.mts

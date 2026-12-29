@@ -10,13 +10,14 @@ const [
 	// @ts-expect-error 2591
 	import('node:os'),
 ])
-function escapeValue(value: string) {
+// https://github.com/actions/runner/blob/v2.339.1/src/Runner.Common/ActionCommand.cs#L51
+function escapeData(value: string) {
 	return value.replaceAll(
 		/[%\r\n]/g,
 		x => `%${x.charCodeAt(0).toString(16)}`
 	)
 }
-const matcher = process.env['INPUT_MATCHER']
-assert.notEqual(matcher, undefined)
-if (matcher === '') throw new Error('Input required and not supplied: matcher')
-process.stdout.write(`::add-matcher::${ escapeValue(matcher) }${EOL}`)
+const data = process.env['INPUT_DATA']
+assert.notEqual(data, undefined)
+if (data === '') throw new Error('Input required and not supplied: data')
+process.stdout.write(`::add-matcher::${ escapeData(data) }${EOL}`)

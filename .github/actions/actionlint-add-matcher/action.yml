@@ -2,7 +2,7 @@ name: actionlint-add-matcher
 description: Register problem matcher for actionlint
 outputs:
   owner:
-    value: ${{ steps.add-matcher.outputs.owner }}
+    value: ${{ steps.owner.outputs.result }}
 runs:
   using: composite
   steps:
@@ -13,20 +13,24 @@ runs:
         set -Cfu
         unset -v result; result=$(exec mktemp -p "${RUNNER_TEMP:?}")
         >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
+    - name: Generate owner
+      id: owner
+      shell: sh
+      run: command -p printf '%s<<EOF\n%s\nEOF\n' result "${GITHUB_ACTION:?}" >>${GITHUB_OUTPUT:?}
     - name: Add matcher
       id: add-matcher
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.result }}
+        arg_2: ${{ steps.owner.outputs.result }}
       run: |-
-        set -Cfu -- "${arg_1?}"; unset -v arg_1
-        unset -v owner; owner=${GITHUB_ACTION:?}
+        set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
         >>${1:?} command -p printf '%s\n' \
         '{
           "problemMatcher": [
             {
-              "owner": "'"${owner:?}"'",
+              "owner": "'"${2:?}"'",
               "pattern": [
                 {
                   "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",
@@ -40,7 +44,6 @@ runs:
             }
           ]
         }'
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' owner "${owner:?}"
         command -p printf '::add-matcher::%s\n' "${1:?}"
     - name: Remove temporary file
       if: (!cancelled()) && steps.temp-file.outputs.result

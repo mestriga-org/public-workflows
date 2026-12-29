@@ -5,6 +5,7 @@ const [
 	import('node:process'),
 	import('node:os')
 ])
+
 process.stdout.write(
 	`::add-matcher::${
 		process.env.INPUT_MATCHER

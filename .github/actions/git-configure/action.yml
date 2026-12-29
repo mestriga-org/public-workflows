@@ -10,9 +10,7 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
-            GIT_TERMINAL_PROMPT false \
-            GIT_CEILING_DIRECTORIES "${GITHUB_WORKSPACE:?}/.."
+        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' GIT_TERMINAL_PROMPT false
     - name: Write configuration
       shell: sh
       run: |-

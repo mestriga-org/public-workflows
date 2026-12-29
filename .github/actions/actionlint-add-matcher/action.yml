@@ -6,15 +6,23 @@ outputs:
 runs:
   using: composite
   steps:
-    - name: Add matcher
-      id: add-matcher
+    - name: Create temporary file
+      id: temp-file
       shell: sh
       run: |-
         set -Cfu
+        unset -v result; result=$(exec mktemp -p "${RUNNER_TEMP:?}")
+        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
+    - name: Add matcher
+      id: add-matcher
+      shell: sh
+      env:
+        arg_1: ${{ steps.temp-file.outputs.result }}
+      run: |-
+        set -Cfu -- "${arg_1?}"; unset -v arg_1
         unset -v owner; owner=${GITHUB_ACTION:?}
-        unset -v matcher; matcher=$(exec mktemp -p "${RUNNER_TEMP:?}")
         # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
-        >>${matcher:?} command -p printf '%s\n' \
+        >>${1:?} command -p printf '%s\n' \
         '{
           "problemMatcher": [
             {
@@ -33,4 +41,12 @@ runs:
           ]
         }'
         >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' owner "${owner:?}"
-        command -p printf '::add-matcher::%s\n' "${matcher:?}"
+        command -p printf '::add-matcher::%s\n' "${1:?}"
+    - name: Remove temporary file
+      if: (!cancelled()) && steps.temp-file.outputs.result
+      shell: sh
+      env:
+        arg_1: ${{ steps.temp-file.outputs.result }}
+      run: |-
+        set -Cfu -- "${arg_1?}"; unset -v arg_1
+        command -p rm -- "${1:?}"

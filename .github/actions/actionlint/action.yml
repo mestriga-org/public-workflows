@@ -36,7 +36,6 @@ runs:
         esac
         >>${GITHUB_OUTPUT:?} command -p printf 'result<<EOF\n%s\nEOF\n' "${config:?}"
     - name: Add matcher
-      if: false
       uses: $/.github/actions/actionlint-add-matcher
       id: add-matcher
     - name: Run

@@ -36,7 +36,7 @@ runs:
       run: |-
         set -Cfu
         {
-          command p echo 'result<<EOF'
+          command -p echo 'result<<EOF'
           command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
           command -p echo EOF
         }>>${GITHUB_OUTPUT:?}
@@ -66,7 +66,7 @@ runs:
       run: |-
         set -Cfu
         {
-          command p echo 'result<<EOF'
+          command -p echo 'result<<EOF'
           command /usr/bin/mktemp -dp "${RUNNER_TEMP:?}"
           command -p echo EOF
         }>>${GITHUB_OUTPUT:?}

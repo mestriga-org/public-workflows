@@ -17,6 +17,4 @@ runs:
         arg_1: ${{ inputs.owner }}
       run: |-
         set -Cfu -- "${arg_1}"; unset -v arg_1
-        case ${1:?} in (*'
-        '*) command -p false; esac
         command -p printf '::remove-matcher owner=%s::\n' "${1:?}"

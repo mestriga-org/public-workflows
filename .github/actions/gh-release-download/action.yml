@@ -68,7 +68,7 @@ runs:
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.path }}
-      run:
+      run: |-
         set -Cfu -- "${arg_1?}"; unset -v arg_1
         . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         command -p rm -- "${1:?}"

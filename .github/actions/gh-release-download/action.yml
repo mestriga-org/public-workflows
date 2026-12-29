@@ -35,7 +35,6 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v result; result=$(exec mktemp -p "${RUNNER_TEMP:?}")
         >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
     - name: Download
@@ -63,7 +62,6 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v result; result=$(exec mktemp -dp "${RUNNER_TEMP:?}")
         >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
     - name: Extract
@@ -80,6 +78,6 @@ runs:
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.result }}
-      run:
+      run: |-
         set -Cfu -- "${arg_1?}"; unset -v arg_1
         command -p rm -- "${1:?}"

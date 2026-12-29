@@ -8,6 +8,7 @@ runs:
       with:
         paths: .github
     - name: Download
+      id: download
       uses: $/.github/actions/gh-release-download
       with:
         repo: kjanat/actionlint
@@ -40,7 +41,7 @@ runs:
     - name: Run
       shell: sh
       env:
-        arg_1: ${{ steps.download.outputs.dest }}
+        arg_1: ${{ steps.download.outputs.dest-dir }}
         arg_2: ${{ steps.configure.outputs.config }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2

@@ -7,7 +7,7 @@ inputs:
   tool: { required: true }
   version: { required: true }
 outputs:
-  dest:
+  dest-dir:
     value: ${{ steps.download.outputs.dest }}
 runs:
   using: composite

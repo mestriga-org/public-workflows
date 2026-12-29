@@ -8,13 +8,23 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Configure
-      id: config
+    - name: Create temporary file
+      id: temp-file
       shell: sh
       run: |-
         set -Cfu
-        unset -v config; config=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        >>${config:?} command -p printf '%s\n' \
+        {
+          command p echo 'result<<EOF'
+          command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
+          command -p echo EOF
+        }>>${GITHUB_OUTPUT:?}
+    - name: Configure
+      shell: sh
+      env:
+        arg_1: ${{ steps.temp-file.outputs.result }}
+      run: |-
+        set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
+        >>${1:?} command -p printf '%s\n' \
         'rules:
           ref-confusion:
             disable: true
@@ -30,7 +40,15 @@ runs:
       with:
         advanced-security: false
         annotations: true
-        config: ${{ steps.config.outputs.result }}
+        config: ${{ steps.temp-file.outputs.result }}
         # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1
+    - name: Remove temporary file
+      if: (!cancelled()) && steps.temp-file.outputs.result
+      shell: sh
+      env:
+        arg_1: ${{ steps.temp-file.outputs.result }}
+      run: |-
+        set -Cfu -- "${arg_1?}"; unset -v arg_1
+        command -p rm -- "${1:?}"

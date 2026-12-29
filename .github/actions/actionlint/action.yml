@@ -34,7 +34,7 @@ runs:
           disallow-suppressions: true
           require-job-timeout: true'
         esac
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${config:?}"
+        >>${GITHUB_OUTPUT:?} command -p printf 'result<<EOF\n%s\nEOF\n' "${config:?}"
     - name: Add matcher
       uses: $/.github/actions/actionlint-add-matcher
       id: add-matcher

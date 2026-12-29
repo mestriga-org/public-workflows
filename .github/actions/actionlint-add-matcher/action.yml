@@ -11,12 +11,16 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v result; result=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
+        {
+          command p echo 'result<<EOF'
+          command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
+          command -p echo EOF
+        }>>${GITHUB_OUTPUT:?}
     - name: Generate owner
       id: owner
       shell: sh
-      run: command -p printf '%s<<EOF\n%s\nEOF\n' result "${GITHUB_ACTION:?}" >>${GITHUB_OUTPUT:?}
+      run: |-
+        >>${GITHUB_OUTPUT:?} command -p printf 'result<<EOF\n%s\nEOF\n' "${GITHUB_ACTION:?}"
     - name: Add matcher
       id: add-matcher
       shell: sh

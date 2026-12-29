@@ -35,8 +35,11 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v result; result=$(exec mktemp -p "${RUNNER_TEMP:?}")
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
+        {
+          command p echo 'result<<EOF'
+          command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
+          command -p echo EOF
+        }>>${GITHUB_OUTPUT:?}
     - name: Download
       env:
         GH_DEBUG: ${{ runner.debug }}
@@ -62,8 +65,11 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v result; result=$(exec mktemp -dp "${RUNNER_TEMP:?}")
-        >>${GITHUB_OUTPUT:?} command -p printf '%s<<EOF\n%s\nEOF\n' result "${result:?}"
+        {
+          command p echo 'result<<EOF'
+          command /usr/bin/mktemp -dp "${RUNNER_TEMP:?}"
+          command -p echo EOF
+        }>>${GITHUB_OUTPUT:?}
     - name: Extract
       shell: sh
       env:

@@ -26,7 +26,7 @@ runs:
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.result }}
-        arg_2: ${{ steps.owner.outputs.result }}
+        arg_2: ${{ toJson(steps.owner.outputs.result) }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         # copied from https://github.com/kjanat/actionlint/blob/v1.17.1/.github/actionlint-matcher.json
@@ -34,7 +34,7 @@ runs:
         '{
           "problemMatcher": [
             {
-              "owner": "'"${2:?}"'",
+              "owner": '"${2:?}"',
               "pattern": [
                 {
                   "regexp": "^(?:\\x1b\\[\\d+m)?(.+?)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*:(?:\\x1b\\[\\d+m)*(\\d+)(?:\\x1b\\[\\d+m)*: (?:\\x1b\\[\\d+m)*(.+?)(?:\\x1b\\[\\d+m)* \\[(.+?)\\]$",

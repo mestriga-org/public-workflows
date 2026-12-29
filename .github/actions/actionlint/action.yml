@@ -7,6 +7,11 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
+    - name: Create temporary directory
+      id: temp-dir
+      uses: $/.github/actions/mktemp
+      with:
+        directory: true
     - name: Download
       id: download
       uses: $/.github/actions/gh-release-download
@@ -14,6 +19,7 @@ runs:
         repo: kjanat/actionlint
         tool: actionlint
         version: 1.17.1
+        dest: ${{ steps.temp-dir.outputs.path }}
     - name: Configure
       id: configure
       shell: sh
@@ -52,11 +58,11 @@ runs:
       uses: $/.github/actions/core-remove-matcher
       with:
         owner: steps.add-matcher.outputs.owner
-    - name: Remove download
-      if: (!cancelled()) && steps.download.outputs.dest-dir
+    - name: Remove temporary directory
+      if: (!cancelled()) && steps.temp-dir.outcome == 'success'
       shell: sh
       env:
-        arg_1: ${{ steps.download.outputs.dest-dir }}
+        arg_1: ${{ steps.temp-dir.outputs.path }}
       run: |-
         set -Cfu -- "${arg_1}"; unset -v arg_1
         command -p rm -R -- "${1:?}"

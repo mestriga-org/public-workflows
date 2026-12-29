@@ -6,6 +6,7 @@ inputs:
   repo: { required: true }
   tool: { required: true }
   version: { required: true }
+  dest: { required: true }
 outputs:
   dest-dir:
     value: ${{ steps.dest-dir.outputs.path }}
@@ -30,6 +31,12 @@ runs:
       run: |-
         >&2 command -p echo Input required and not supplied: version
         exit 1
+    - name: Require dest
+      if: (!inputs.dest)
+      shell: sh
+      run: |-
+        >&2 command -p echo Input required and not supplied: dest
+        exit 1
     - name: Create temporary file
       id: temp-file
       uses: $/.github/actions/mktemp
@@ -53,22 +60,17 @@ runs:
         unset v arch; case ${RUNNER_ARCH:?} in (X64) arch=amd64 ;; (*) command -p false; esac
         CLICOLOR_FORCE=1 command gh release -R "${2:?}" download --clobber -O "${1:?}" -p "${3:?}"_"${4:?}"_"${os:?}"_"${arch:?}".tar.gz -- v"${4:?}"
         CLICOLOR_FORCE=1 exec gh release -R "${2:?}" verify-asset -- v"${4:?}" "${1:?}"
-    - name: Create destination directory
-      id: dest-dir
-      uses: $/.github/actions/mktemp
-      with:
-        directory: true
     - name: Extract
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.path }}
-        arg_2: ${{ steps.dest-dir.outputs.path }}
+        arg_2: ${{ inputs.dest }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         command tar -C "${2:?}" -xkf "${1:?}" --
     - name: Remove temporary file
-      if: (!cancelled()) && steps.temp-file.outputs.path
+      if: (!cancelled()) && steps.temp-file.outcome == 'success'
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.path }}

@@ -8,39 +8,13 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Create temporary file
-      id: temp-file
-      uses: $/.github/actions/mktemp
-    - name: Configure
-      shell: sh
-      env:
-        arg_1: ${{ steps.temp-file.outputs.path }}
-      run: |-
-        set -Cfu -- "${arg_1?}"; unset -v arg_1
-        >>${1:?} command -p printf '%s\n' \
-        'rules:
-          ref-confusion:
-            disable: true
-          unpinned-uses:
-            config:
-              policies:
-                mestriga-org/github-workflows/*: ref-pin
-                mestriga-org/public-workflows/*: ref-pin'
     - name: Run
       uses: zizmorcore/zizmor-action@v0.9.2 # zizmor: ignore[unpinned-uses]
       # neither action inputs nor environment variables can be used to set zizmor --verbose
       with:
         advanced-security: false
         annotations: true
-        config: ${{ steps.temp-file.outputs.path }}
+        config: ${{ github.action_path }}/zizmor.yml
         # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1
-    - name: Remove temporary file
-      if: (!cancelled()) && steps.temp-file.outcome == 'success'
-      shell: sh
-      env:
-        arg_1: ${{ steps.temp-file.outputs.path }}
-      run: |-
-        set -Cfu -- "${arg_1?}"; unset -v arg_1
-        command -p rm -- "${1:?}"

@@ -1,0 +1,8 @@
+rules:
+  ref-confusion:
+    disable: true
+  unpinned-uses:
+    config:
+      policies:
+        mestriga-org/github-workflows/*: ref-pin
+        mestriga-org/public-workflows/*: ref-pin

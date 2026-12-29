@@ -1,0 +1,22 @@
+name: core-remove-matcher
+description: Removes a problem matcher
+inputs:
+  owner: { required: true }
+runs:
+  using: composite
+  steps:
+    - name: Require owner
+      if: (!inputs.owner)
+      shell: sh
+      run: |-
+        >&2 command -p echo Input required and not supplied: owner
+        exit 1
+    - name: Remove matcher
+      shell: sh
+      env:
+        arg_1: ${{ inputs.owner }}
+      run: |-
+        set -Cfu -- "${arg_1}"; unset -v arg_1
+        case ${1:?} in (*'
+        '*) command -p false; esac
+        command -p printf '::remove-matcher owner=%s::\n' "${1:?}"

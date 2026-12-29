@@ -48,6 +48,8 @@ runs:
             }
           ]
         }'
+        case ${1:?} in (*'
+        '*) command -p false; esac
         command -p printf '::add-matcher::%s\n' "${1:?}"
     - name: Remove temporary file
       if: (!cancelled()) && steps.temp-file.outputs.result

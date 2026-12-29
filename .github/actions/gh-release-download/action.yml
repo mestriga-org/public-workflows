@@ -8,7 +8,7 @@ inputs:
   version: { required: true }
 outputs:
   dest:
-    value: ${{ steps.download.dest }}
+    value: ${{ steps.download.outputs.dest }}
 runs:
   using: composite
   steps:

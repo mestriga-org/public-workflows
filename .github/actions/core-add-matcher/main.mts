@@ -10,21 +10,13 @@ const [
 	// @ts-expect-error 2591
 	import('node:os'),
 ])
-
-function getInput(name: string) {
-	var value = process.env[`INPUT_${name.toUpperCase()}`]
-	assert.notEqual(value, undefined)
-	if (value === '') throw new Error(`Input required and not supplied: ${name}`)
-	return value as string
-}
-
 function escapeValue(value: string) {
 	return value.replaceAll(
 		/[%\r\n]/g,
 		x => `%${x.charCodeAt(0).toString(16)}`
 	)
 }
-
-process.stdout.write(
-	`::add-matcher::${ escapeValue(getInput('matcher')) }${EOL}`
-)
+const matcher = process.env['INPUT_MATCHER']
+assert.notEqual(matcher, undefined)
+if (matcher === '') throw new Error('Input required and not supplied: matcher')
+process.stdout.write(`::add-matcher::${ escapeValue(matcher) }${EOL}`)

@@ -21,7 +21,7 @@ runs:
         version: 1.17.1
         dest: ${{ steps.download-dir.outputs.path }}
     - name: Configure
-      id: configure
+      id: config
       shell: sh
       run: |-
         set -Cfu
@@ -44,7 +44,7 @@ runs:
       shell: sh
       env:
         arg_1: ${{ steps.download-dir.outputs.path }}
-        arg_2: ${{ steps.configure.outputs.result }}
+        arg_2: ${{ steps.config.outputs.result }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
@@ -54,6 +54,11 @@ runs:
       uses: $/.github/actions/core-remove-matcher
       with:
         owner: actionlint
+    - name: Remove matcher failure
+      if: always() && steps.add-matcher.outcome != 'skipped'
+      uses: $/.github/actions/core-remove-matcher
+      with:
+        owner: ''
     - name: Remove download directory
       if: (!cancelled()) && steps.download-dir.outcome == 'success'
       shell: sh

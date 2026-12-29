@@ -16,7 +16,7 @@ runs:
       run: |-
         set -Cfu
         # shellcheck disable=SC2016
-        >pnpm/config.yaml command -p printf '%s\n' \
+        >~/.config/pnpm/config.yaml command -p printf '%s\n' \
         'bail: false
         engineStrict: true
         fetchRetryMaxtimeout: 10000

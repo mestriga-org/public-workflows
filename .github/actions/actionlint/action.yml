@@ -33,8 +33,8 @@ runs:
             fi
             result=
         done
-        case $result in ('') config=${GITHUB_ACTION_PATH:?}/actionlint.yml; esac
-        unset -v delim; delim=$(exec /usr/bin/uuidgen)
+        case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml; esac
+        unset -v delim; </proc/sys/kernel/random/uuid IFS= read -r delim
         >>${GITHUB_OUTPUT:?} command -p printf '%s\n' "result<<${delim:?}" "${result:?}" "${delim:?}"
     - name: Add problem matcher
       uses: $/.github/actions/core-add-matcher

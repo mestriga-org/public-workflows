@@ -16,7 +16,7 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v delim; delim=$(exec /usr/bin/uuidgen)
+        unset -v delim; </proc/sys/kernel/random/uuid IFS= read -r delim
         {
           command -p printf 'result=<<%s\n' "${delim:?}"
           GIT_EDITOR='exec /usr/bin/printf %s\\n' command git config edit --global

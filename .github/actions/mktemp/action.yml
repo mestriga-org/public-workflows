@@ -1,0 +1,18 @@
+name: mktemp
+description: Creates a temporary file
+outputs:
+  path:
+    value: ${{ steps.mktemp.outputs.result }}
+runs:
+  using: composite
+  steps:
+    - name: Create
+      id: mktemp
+      shell: sh
+      run: |-
+        set -Cfu
+        {
+          command -p echo 'result<<EOF'
+          command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
+          command -p echo EOF
+        }>>${GITHUB_OUTPUT:?}

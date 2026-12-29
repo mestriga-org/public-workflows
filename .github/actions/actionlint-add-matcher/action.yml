@@ -8,14 +8,7 @@ runs:
   steps:
     - name: Create temporary file
       id: temp-file
-      shell: sh
-      run: |-
-        set -Cfu
-        {
-          command -p echo 'result<<EOF'
-          command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
-          command -p echo EOF
-        }>>${GITHUB_OUTPUT:?}
+      uses: $/.github/actions/mktemp
     - name: Generate owner
       id: owner
       shell: sh
@@ -25,7 +18,7 @@ runs:
       id: add-matcher
       shell: sh
       env:
-        arg_1: ${{ steps.temp-file.outputs.result }}
+        arg_1: ${{ steps.temp-file.outputs.path }}
         arg_2: ${{ toJson(steps.owner.outputs.result) }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
@@ -52,10 +45,10 @@ runs:
         '*) command -p false; esac
         command -p printf '::add-matcher::%s\n' "${1:?}"
     - name: Remove temporary file
-      if: (!cancelled()) && steps.temp-file.outputs.result
+      if: (!cancelled()) && steps.temp-file.outputs.path
       shell: sh
       env:
-        arg_1: ${{ steps.temp-file.outputs.result }}
+        arg_1: ${{ steps.temp-file.outputs.path }}
       run: |-
         set -Cfu -- "${arg_1?}"; unset -v arg_1
         command -p rm -- "${1:?}"

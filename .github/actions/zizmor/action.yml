@@ -10,18 +10,11 @@ runs:
         paths: .github
     - name: Create temporary file
       id: temp-file
-      shell: sh
-      run: |-
-        set -Cfu
-        {
-          command -p echo 'result<<EOF'
-          command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
-          command -p echo EOF
-        }>>${GITHUB_OUTPUT:?}
+      uses: $/.github/actions/mktemp
     - name: Configure
       shell: sh
       env:
-        arg_1: ${{ steps.temp-file.outputs.result }}
+        arg_1: ${{ steps.temp-file.outputs.path }}
       run: |-
         set -Cfu -- "${arg_1?}"; unset -v arg_1
         >>${1:?} command -p printf '%s\n' \
@@ -47,7 +40,7 @@ runs:
       if: (!cancelled()) && steps.temp-file.outputs.result
       shell: sh
       env:
-        arg_1: ${{ steps.temp-file.outputs.result }}
+        arg_1: ${{ steps.temp-file.outputs.path }}
       run: |-
         set -Cfu -- "${arg_1?}"; unset -v arg_1
         command -p rm -- "${1:?}"

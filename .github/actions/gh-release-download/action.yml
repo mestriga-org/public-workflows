@@ -32,19 +32,12 @@ runs:
         exit 1
     - name: Create temporary file
       id: temp-file
-      shell: sh
-      run: |-
-        set -Cfu
-        {
-          command -p echo 'result<<EOF'
-          command /usr/bin/mktemp -p "${RUNNER_TEMP:?}"
-          command -p echo EOF
-        }>>${GITHUB_OUTPUT:?}
+      uses: $/.github/actions/mktemp
     - name: Download
       env:
         GH_DEBUG: ${{ runner.debug }}
         GH_TOKEN: ${{ github.token }}
-        arg_1: ${{ steps.temp-file.outputs.result  }}
+        arg_1: ${{ steps.temp-file.outputs.path  }}
         arg_2: ${{ inputs.repo }}
         arg_3: ${{ inputs.tool }}
         arg_4: ${{ inputs.version }}
@@ -73,17 +66,17 @@ runs:
     - name: Extract
       shell: sh
       env:
-        arg_1: ${{ steps.temp-file.outputs.result }}
+        arg_1: ${{ steps.temp-file.outputs.path }}
         arg_2: ${{ steps.dest-dir.outputs.result }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         command tar -C "${2:?}" -xkf "${1:?}" --
     - name: Remove temporary file
-      if: (!cancelled()) && steps.temp-file.outputs.result
+      if: (!cancelled()) && steps.temp-file.outputs.path
       shell: sh
       env:
-        arg_1: ${{ steps.temp-file.outputs.result }}
+        arg_1: ${{ steps.temp-file.outputs.path }}
       run: |-
         set -Cfu -- "${arg_1?}"; unset -v arg_1
         command -p rm -- "${1:?}"

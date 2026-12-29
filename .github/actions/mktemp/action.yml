@@ -17,9 +17,8 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        unset -v delim; </proc/sys/kernel/random/uuid IFS= read -r delim
         {
-          command -p printf 'result<<%s\n' "${delim:?}"
+          command -p echo 'result<<EOF'
           command /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"
-          command -p printf '%s\n' "${delim:?}"
-        }>>${GITHUB_OUTPUT:?}
+          command -p echo EOF
+        }>>${GITHUB_OUTPUT}

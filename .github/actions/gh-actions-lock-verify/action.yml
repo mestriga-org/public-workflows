@@ -14,6 +14,8 @@ runs:
       shell: sh
       run: |-
         set -Cfu
+        . "${GITHUB_ACTION_PATH}"/../include.sh
+        stop_commands
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         CLICOLOR_FORCE=1 exec gh extension install -- github/gh-actions-lock
     - name: Run
@@ -23,5 +25,7 @@ runs:
       shell: sh
       run: |-
         set -Cfu
+        . "${GITHUB_ACTION_PATH}"/../include.sh
+        stop_commands
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         CLICOLOR_FORCE=1 exec gh actions-lock --verify --fail-on-warning

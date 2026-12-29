@@ -16,6 +16,8 @@ runs:
       shell: bash
       run: |-
         set -Cfu -o posix -- "${arg_1?}"; unset -v arg_1
+        . "${GITHUB_ACTION_PATH}"/../include.sh
+        stop_commands
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v path
         {

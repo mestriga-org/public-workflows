@@ -34,8 +34,7 @@ runs:
             result=
         done
         case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml; esac
-        unset -v delim; </proc/sys/kernel/random/uuid IFS= read -r delim
-        >>${GITHUB_OUTPUT:?} command -p printf '%s\n' "result<<${delim:?}" "${result:?}" "${delim:?}"
+        >>${GITHUB_OUTPUT:?} command -p printf 'result=%s\\n' "${result:?}"
     - name: Add problem matcher
       uses: $/.github/actions/core-add-matcher
       with:
@@ -47,9 +46,10 @@ runs:
         arg_1: ${{ steps.download-dir.outputs.path }}
         arg_2: ${{ steps.config.outputs.result }}
       run: |-
-        set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
+        set -Cfu
+        . "${GITHUB_ACTION_PATH}"/../include.sh
+        stop_commands
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        command -p printf ::stop-commands::; command -p cat /proc/sys/kernel/random/uuid
         exec "${1:?}"/actionlint${{ case(!runner.debug, '', ' -debug') }} -color -config-file "${2:?}"
     - name: Remove problem matcher
       if: always() && steps.add-matcher.outcome != 'skipped'

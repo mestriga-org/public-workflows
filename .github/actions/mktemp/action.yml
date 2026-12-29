@@ -17,6 +17,7 @@ runs:
       shell: sh
       run: |-
         set -Cfu
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         {
           command -p echo 'result<<EOF'
           command /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"

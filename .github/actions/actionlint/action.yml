@@ -25,6 +25,7 @@ runs:
       shell: sh
       run: |-
         set -Cfu
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         unset -v result
         for result in .github/actionlint.yaml .github/actionlint.yml; do
             if command -p [ -e "${result:?}" ]
@@ -47,9 +48,7 @@ runs:
         arg_2: ${{ steps.config.outputs.result }}
       run: |-
         set -Cfu "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
-        . "${GITHUB_ACTION_PATH}"/../include.sh
-        stop_commands
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         exec "${1:?}"/actionlint${{ case(!runner.debug, '', ' -debug') }} -color -config-file "${2:?}"
     - name: Remove problem matcher
       if: always() && steps.add-matcher.outcome != 'skipped'
@@ -61,4 +60,7 @@ runs:
       shell: sh
       env:
         arg_1: ${{ steps.download-dir.outputs.path }}
-      run: set -Cfu -- "${arg_1}"; unset -v arg_1; command -p rm -R -- "${1:?}"
+      run:
+        set -Cfu -- "${arg_1}"; unset -v arg_1
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
+        command -p rm -R -- "${1:?}"

@@ -13,6 +13,7 @@ runs:
       shell: sh
       run: |-
         set -Cfu
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         CDPATH='' cd -- "${XDG_CONFIG_HOME:?}"/
         command -p mkdir -p pnpm
         # shellcheck disable=SC2016
@@ -35,4 +36,6 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        >>"${XDG_CONFIG_HOME:?}"/pnpm/config.yaml command -p printf '%s\n' 'logLevel: debug'
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
+        >>"${XDG_CONFIG_HOME:?}"/pnpm/config.yaml command -p printf '%s\n' \
+        'logLevel: debug'

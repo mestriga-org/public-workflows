@@ -45,9 +45,7 @@ runs:
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}" "${arg_4?}"
         unset -v arg_1 arg_2 arg_3 arg_4
-        . "${GITHUB_ACTION_PATH}"/../include.sh
-        stop_commands
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         command -p pathchk -pP "${3:?}"
         case ${3:?} in (*/*|*_*|*.*) command -p false; esac
         command -p pathchk -pP "${4:?}"
@@ -63,13 +61,14 @@ runs:
         arg_2: ${{ inputs.dest }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
-        . "${GITHUB_ACTION_PATH}"/../include.sh
-        stop_commands
-        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        command tar -C "${2:?}" -xkf "${1:?}" --
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
+        exec tar -C "${2:?}" -xkf "${1:?}" --
     - name: Remove temporary file
       if: (!cancelled()) && steps.temp-file.outcome == 'success'
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.path }}
-      run: set -Cfu -- "${arg_1?}"; unset -v arg_1; command -p rm -- "${1:?}"
+      run:
+        set -Cfu -- "${arg_1?}"; unset -v arg_1
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
+        command -p rm -- "${1:?}"

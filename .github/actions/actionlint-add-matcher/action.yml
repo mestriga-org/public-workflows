@@ -45,7 +45,7 @@ runs:
     - name: Addd matcher
       uses: $/.github/actions/core-add-matcher
       with:
-        matcher: steps.temp-file.outputs.path
+        matcher: ${{ steps.temp-file.outputs.path }}
     - name: Remove temporary file
       if: (!cancelled()) && steps.temp-file.outcome == 'success'
       shell: sh

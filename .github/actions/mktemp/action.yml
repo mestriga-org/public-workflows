@@ -17,8 +17,14 @@ runs:
       shell: sh
       run: |-
         set -Cfu
-        {
-          command -p echo 'result<<EOF'
+        result=$(
           command /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"
-          command -p echo EOF
-        }>>${GITHUB_OUTPUT:?}
+          command -p echo .
+        )
+        result=${result%?}
+        case ${result:?} in (*'
+        ') ;; (*) comand -p false; esac
+        result=${result%?}
+        case ${result:?} in (*'
+        '*) comand -p false; esac
+        >>${GITHUB_OUTPUT:?} command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"

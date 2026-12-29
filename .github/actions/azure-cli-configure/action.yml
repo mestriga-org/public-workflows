@@ -1,13 +1,14 @@
 name: azure-cli-configure
-description: Set Azure CLI configuration environment variables
+description:
+  Set Azure CLI configuration environment variables
+  For az v2.94.1
 runs:
   using: composite
   steps:
     - name: Export variables
       shell: sh
       run: |-
-        # for az cli v2.94.1
-        # AZURE_CORE_SURVEY_MESSAGE=false implied when stderr is not a tty
+        set -Cfu
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             AZURE_CORE_COLLECT_TELEMETRY false \
             AZURE_CORE_DISABLE_PROGRESS_BAR true \

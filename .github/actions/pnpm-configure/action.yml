@@ -1,16 +1,26 @@
 name: pnpm-configure
-description: Set pnpm global configuration and environment variables
+description:
+  Set pnpm global configuration and environment variables
+  For v12.30.1 on linux and macos
 runs:
   using: composite
   steps:
-    - name: Export variables and write config file
+    - name: Export environment variables
       shell: sh
-      run: |- # for v12.30.1 on linux and macos
+      run: |-
         set -Cfu
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             PNPM_CONFIG_WORKSPACE_DIR "${GITHUB_WORKSPACE:?}"
+    - name: Create configuration directory
+      shell: sh
+      run: |-
+        set -Cfu
         CDPATH='' cd -- ~/.config/
         command -p mkdir -p pnpm
+    - name: Write configuration
+      shell: sh
+      run: |-
+        set -Cfu
         # shellcheck disable=SC2016
         >pnpm/config.yaml command -p printf '%s\n' \
         'bail: false
@@ -26,7 +36,7 @@ runs:
         shellEmulator: true
         trustPolicy: no-downgrade
         verifyDepsBeforeRun: error'
-    - name: Write config for runner debugging
+    - name: Append debug logging configuration
       if: runner.debug
       shell: sh
       run: |-

@@ -1,15 +1,22 @@
 name: git-configure
-description: Set git global configuration and environment variables
+description:
+  Set git global configuration and environment variables
+  For git v2.98 on linux and macos
 runs:
   using: composite
   steps:
-    - name: Export variables and create config file
+    # TODO append to ceiling directories
+    - name: Export environment variables
       shell: sh
-      run: |- # for git v2.98 on linux and macos
+      run: |-
         set -Cfu
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false \
             GIT_CEILING_DIRECTORIES "${GITHUB_WORKSPACE:?}/.."
+    - name: Write configuration
+      shell: sh
+      run: |-
+        set -Cfu
         >~/.gitconfig command -p printf '%s\n' \
         '[checkout]
         workers = 0
@@ -77,7 +84,7 @@ runs:
         useConfigOnly
         [worktree]
         useRelativePaths'
-    - name: Append config for runner debugging
+    - name: Append configuration for runner debugging
       if: runner.debug
       shell: sh
       run: |-

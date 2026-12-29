@@ -13,6 +13,7 @@ runs:
       id: owner
       shell: sh
       run: |-
+        set -Cfu
         >>${GITHUB_OUTPUT:?} command -p printf 'result<<EOF\n%s\nEOF\n' "${GITHUB_ACTION:?}"
     - name: Add matcher
       id: add-matcher

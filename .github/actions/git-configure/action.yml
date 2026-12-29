@@ -5,30 +5,21 @@ description:
 runs:
   using: composite
   steps:
+    - name: Validate $GIT_CONFIG_GLOBAL
+      if: env.GIT_CONFIG_GLOBAL
+      shell: sh
+      run: exit 1
     - name: Export $GIT_TERMINAL_PROMPT
       shell: sh
       run: |-
         set -Cfu
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false
-    - name: Get global Git config file path
-      id: config-path
+    - name: Write global Git config file
       shell: sh
       run: |-
         set -Cfu
-        unset -v delim; </proc/sys/kernel/random/uuid IFS= read -r delim
-        {
-          command -p printf 'result<<%s\n' "${delim:?}"
-          GIT_EDITOR='exec /usr/bin/printf %s\\n' command git config edit --global
-          command -p printf '%s\n' "${delim:?}"
-        }>>${GITHUB_OUTPUT:?}
-    - name: Write global Git config file
-      shell: sh
-      env:
-        arg_1: ${{ steps.config-path.outputs.result  }}
-      run: |-
-        set -Cfu -- "${arg_1}"; unset -v arg_1
-        >"${1:?}" command -p printf '%s\n' \
+        >~/.gitconfig command -p printf '%s\n' \
         '[checkout]
         workers = 0
         [color]
@@ -99,10 +90,8 @@ runs:
     - name: Append runner debug mode settings to global Git config file
       if: runner.debug
       shell: sh
-      env:
-        arg_1: ${{ steps.config-path.outputs.result }}
       run: |-
-        set -Cfu -- "${arg_1}"; unset -v arg_1
-        >>"${arg_1:?}" command -p printf '%s\n' \
+        set -Cfu
+        >>~/.gitconfig command -p printf '%s\n' \
         '[trace2]
         normalTarget = true'

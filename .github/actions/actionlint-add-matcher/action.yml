@@ -42,9 +42,10 @@ runs:
             }
           ]
         }'
-        case ${1:?} in (*'
-        '*) command -p false; esac
-        command -p printf '::add-matcher::%s\n' "${1:?}"
+    - name: Addd matcher
+      uses: $/.github/actions/core-add-matcher
+      with:
+        matcher: steps.temp-file.outputs.path
     - name: Remove temporary file
       if: (!cancelled()) && steps.temp-file.outcome == 'success'
       shell: sh

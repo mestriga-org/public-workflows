@@ -2,10 +2,10 @@ name: git-configure
 description:
   Set git global configuration and environment variables
   For git v2.98 on linux and macos
+# TODO append to ceiling directories
 runs:
   using: composite
   steps:
-    # TODO append to ceiling directories
     - name: Export environment variables
       shell: sh
       run: |-

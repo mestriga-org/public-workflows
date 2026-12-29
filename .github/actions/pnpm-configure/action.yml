@@ -17,7 +17,7 @@ runs:
         set -Cfu
         CDPATH='' cd -- ~/.config/
         command -p mkdir -p pnpm
-    - name: Write configuration
+    - name: Write configuration file
       shell: sh
       run: |-
         set -Cfu

@@ -34,7 +34,7 @@ runs:
             result=
         done
         case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml; esac
-        >>${GITHUB_OUTPUT:?} command -p printf 'result=%s\\n' "${result:?}"
+        >>${GITHUB_OUTPUT:?} command -p printf 'result=%s\n' "${result:?}"
     - name: Add problem matcher
       uses: $/.github/actions/core-add-matcher
       with:

@@ -15,8 +15,7 @@ runs:
       run: |-
         set -Cfu
         >>${GITHUB_OUTPUT:?} command -p printf 'result<<EOF\n%s\nEOF\n' "${GITHUB_ACTION:?}"
-    - name: Add matcher
-      id: add-matcher
+    - name: Write contents
       shell: sh
       env:
         arg_1: ${{ steps.temp-file.outputs.path }}
@@ -42,7 +41,7 @@ runs:
             }
           ]
         }'
-    - name: Addd matcher
+    - name: Register
       uses: $/.github/actions/core-add-matcher
       with:
         matcher: ${{ steps.temp-file.outputs.path }}

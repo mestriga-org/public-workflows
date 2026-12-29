@@ -26,7 +26,7 @@ runs:
             .map(arg => ' "' + arg.replace(/(\\*)("|$)/, '$1$1"$2'))
             .join('')
     - name: Validate
-      uses: docker://renovate/renovate:45.54.3@sha256:81cfa7de09617369c6b735ce9d16895a44c85c70c723bdaeec3ce29bf8ce5e5b
+      uses: docker://renovate/renovate:45.54.4@sha256:c9d00aff77ff86fa1660b6b3eadee6e34615da03761286c9a70a9675bb680256
       env:
         FORCE_COLOR: 3 # https://nodejs.org/api/util.html#utilstyletextformat-text-options
         LOG_LEVEL: ${{ case(!runner.debug, 'info', 'debug') }}

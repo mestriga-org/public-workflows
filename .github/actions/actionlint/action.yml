@@ -49,7 +49,7 @@ runs:
     - name: Run
       shell: sh
       env:
-        arg_1: ${{ steps.temp-dir.outputs.path }}
+        arg_1: ${{ steps.download-dir.outputs.path }}
         arg_2: ${{ steps.configure.outputs.result }}
       run: |-
         set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2

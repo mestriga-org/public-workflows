@@ -48,10 +48,18 @@ runs:
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         exec "${1:?}"/actionlint ${{ case(!runner.debug, null, '-debug ') }}-color -config-file "${2:?}"
     - name: Remove matcher
-      if: (!cancelled()) && steps.add-matcher.outcome != 'skipped'
+      if: (!cancelled()) && steps.add-matcher.outputs.owner
       shell: sh
       env:
         arg_1: ${{ steps.add-matcher.outputs.owner }}
       run: |-
         set -Cfu -- "${arg_1}"; unset -v arg_1
         command -p printf '::remove-matcher owner=%s::\n' "${1:?}"
+    - name: Remove download
+      if: (!cancelled()) && steps.download.outputs.dest-dir
+      shell: sh
+      env:
+        arg_1: ${{ steps.download.outputs.dest-dir }}
+      run: |-
+        set -Cfu -- "${arg_1}"; unset -v arg_1
+        command -p rm -R -- "${1:?}"

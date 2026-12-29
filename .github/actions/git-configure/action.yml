@@ -18,7 +18,7 @@ runs:
         set -Cfu
         unset -v delim; </proc/sys/kernel/random/uuid IFS= read -r delim
         {
-          command -p printf 'result=<<%s\n' "${delim:?}"
+          command -p printf 'result<<%s\n' "${delim:?}"
           GIT_EDITOR='exec /usr/bin/printf %s\\n' command git config edit --global
           command -p printf '%s\n' "${delim:?}"
         }>>${GITHUB_OUTPUT:?}

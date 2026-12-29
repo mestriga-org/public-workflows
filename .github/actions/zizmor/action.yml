@@ -32,7 +32,7 @@ runs:
       with:
         advanced-security: false
         annotations: true
-        config: ${{ steps.temp-file.outputs.result }}
+        config: ${{ steps.temp-file.outputs.path }}
         # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1

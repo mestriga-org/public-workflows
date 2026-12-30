@@ -31,7 +31,7 @@ runs:
         arg_token: ${{ github.token }}
         arg_repo: ${{ inputs.repo }}
         arg_tag: ${{ inputs.tag }}
-        arg_output: ${{ inputs.output }}
+        arg_filepath: ${{ inputs.output }}
       run: |-
         set -- "$arg_token" "$arg_repo" "$arg_tag" "$arg_filepath"
         unset -v arg_token arg_repo arg_tag arg_filepath

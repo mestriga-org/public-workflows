@@ -14,8 +14,8 @@ runs:
     - name: Download
       # performs no retries
       env:
-        GH_DEBUG: ${{ runner.debug }}
         GH_TOKEN: ${{ github.token }}
+        INPUT_DEBUG: ${{ runner.debug }}
         INPUT_REPO: ${{ inputs.repo }}
         INPUT_OUTPUT: ${{ inputs.output }}
         INPUT_PATTERN: ${{ inputs.pattern }}
@@ -24,6 +24,8 @@ runs:
       run: |-
         set -- "$INPUT_REPO" "$INPUT_OUTPUT" "$INPUT_PATTERN" "$INPUT_TAG"
         unset -v INPUT_REPO INPUT_OUTPUT INPUT_PATTERN INPUT_TAG
+        case $INPUT_DEBUG in ('') ;; (*) export GH_DEBUG=1; esac
+        unset -v INPUT_DEBUG
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
@@ -32,14 +34,16 @@ runs:
       # retries attestation verification, but not ref sha lookup
       shell: /bin/sh -Cefu -- {0}
       env:
-        GH_DEBUG: ${{ runner.debug }}
         GH_TOKEN: ${{ github.token }}
+        INPUT_DEBUG: ${{ runner.debug }}
         INPUT_REPO: ${{ inputs.repo }}
         INPUT_TAG: ${{ inputs.tag }}
         INPUT_FILE: ${{ inputs.output }}
       run: |-
         set -- "$INPUT_REPO" "$INPUT_TAG" "$INPUT_FILE"
         unset -v INPUT_REPO INPUT_TAG INPUT_FILE
+        case $INPUT_DEBUG in ('') ;; (*) export GH_DEBUG=1; esac
+        unset -v INPUT_DEBUG
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"

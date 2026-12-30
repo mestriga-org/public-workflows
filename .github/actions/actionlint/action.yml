@@ -59,6 +59,7 @@ runs:
       env:
         INPUT_DIR: ${{ steps.temp-dir.outputs.path }}
         INPUT_CONFIG_FILE: ${{ steps.config.outputs.result }}
+      # actionlint:ignore-next-line script-interpolation -- input is used only as condition
       run: |-
         set -- "$INPUT_DIR" "${INPUT_CONFIG_FILE}"
         unset -v INPUT_DIR INPUT_CONFIG_FILE

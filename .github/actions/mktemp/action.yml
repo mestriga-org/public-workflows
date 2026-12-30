@@ -11,7 +11,7 @@ runs:
     - name: Create
       id: mktemp
       shell: /bin/sh -Cefu -- {0}
-      # actionlint:ignore-next-line script-interpolation -- input used only as condition
+      # actionlint:ignore-next-line script-interpolation -- input is used only as condition
       run: |-
         {
           command -p echo 'result<<EOF'

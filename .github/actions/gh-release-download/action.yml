@@ -44,7 +44,7 @@ runs:
       run: |-
         unset -v repo; repo=$INPUT_REPO; unset -v INPUT_REPO
         unset -v tag; tag=$INPUT_TAG; unset -v INPUT_TAG
-        unset -v file_path; filepath=$INPUT_FILE_PATH; unset -v INPUT_FILE_PATH
+        unset -v file_path; file_path=$INPUT_FILE_PATH; unset -v INPUT_FILE_PATH
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"

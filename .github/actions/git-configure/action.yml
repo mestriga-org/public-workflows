@@ -10,17 +10,15 @@ runs:
       shell: sh
       run: exit 1
     - name: Export $GIT_TERMINAL_PROMPT
-      shell: sh
+      shell: /bin/sh -Cefu
       run: |-
         set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false
     - name: Write global Git config file
-      shell: sh
+      shell: /bin/sh -Cefu
       run: |-
         set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         >~/.gitconfig command -p printf '%s\n' \
         '[checkout]
         workers = 0
@@ -90,10 +88,9 @@ runs:
         useRelativePaths'
     - name: Append runner debug mode settings to global Git config file
       if: runner.debug
-      shell: sh
+      shell: /bin/sh -Cefu
       run: |-
         set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         >>~/.gitconfig command -p printf '%s\n' \
         '[trace2]
         normalTarget = true'

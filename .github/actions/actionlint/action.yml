@@ -28,12 +28,12 @@ runs:
         INPUT_DIR: ${{ steps.temp-dir.outputs.path }}
         INPUT_ARCHIVE: ${{ steps.temp-dir.outputs.path }}/actionlint.tar.gz
       run: |-
-        unset -v dir; dir=$INPUT_DIR; unset -v INPUT_DIR
-        unset -v archive; archive=$INPUT_ARCHIVE; unset -v INPUT_ARCHIVE
+        set -- "$INPUT_DIR" "$INPUT_ARCHIVE"
+        unset -v INPUT_DIR INPUT_ARCHIVE
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
-        exec /usr/bin/tar -C "${dir:?}" -xkf "${archive:?}" -- actionlint
+        exec /usr/bin/tar -C "${1:?}" -xkf "${2:?}" -- actionlint
     - name: Get configuration
       id: config
       shell: /bin/sh -Cefu -- {0}
@@ -82,5 +82,5 @@ runs:
       env:
         INPUT_FILE: ${{ steps.temp-dir.outputs.path }}
       run: |-
-        unset -v file; file=$INPUT_FILE; unset -v INPUT_FILE
-        command -p rm -R -- "${file:?}"
+        set -- "$INPUT_FILE"; unset -v INPUT_FILE
+        command -p rm -R -- "${1:?}"

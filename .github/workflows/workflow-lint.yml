@@ -25,6 +25,10 @@ jobs:
         - name: Zizmor
           uses: $/.github/actions/zizmor
         - name: Actionlint preview
+          env:
+            GIT_TRACE2: false
           uses: kjanat/actionlint/preview@master
-          with:
-            verbose: ${{ case(!runner.debug, 'false', 'true') }}
+          # TODO pass --strict, --network-stats
+          # TODO shared network policy
+          #with:
+          #  verbose: ${{ case(!runner.debug, 'false', 'true') }}

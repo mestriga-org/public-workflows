@@ -40,12 +40,12 @@ runs:
         GH_TOKEN: ${{ github.token }}
         INPUT_REPO: ${{ inputs.repo }}
         INPUT_TAG: ${{ inputs.tag }}
-        INPUT_FILEPATH: ${{ inputs.output }}
+        INPUT_FILE_PATH: ${{ inputs.output }}
       run: |-
         unset -v repo; repo=$INPUT_REPO; unset -v INPUT_REPO
         unset -v tag; tag=$INPUT_TAG; unset -v INPUT_TAG
-        unset -v filepath; filepath=$INPUT_FILEPATH; unset -v INPUT_FILEPATH
+        unset -v file_path; filepath=$INPUT_FILE_PATH; unset -v INPUT_FILE_PATH
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
-        exec gh release -R "${repo:?}" verify-asset -- "${tag:?}" "${filepath:?}"
+        exec gh release -R "${repo:?}" verify-asset -- "${tag:?}" "${file_path:?}"

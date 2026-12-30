@@ -61,7 +61,7 @@ runs:
         arg_tag: v${{ inputs.version }}
         arg_filepath: ${{ steps.temp-file.outputs.path }}
       run: |-
-        set -- "arg_ghtoken" "arg_repo" "$arg_tag" "$arg_filepath"
+        set -- "$arg_ghtoken" "$arg_repo" "$arg_tag" "$arg_filepath"
         unset -v arg_ghtoken arg_repo arg_tag arg_filepath
         . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         GH_TOKEN=${1:?} CLICOLOR_FORCE=1 exec gh release -R "${2:?}" verify-asset -- "${3:?}" "${4:?}"

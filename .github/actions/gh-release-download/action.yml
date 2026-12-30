@@ -6,75 +6,35 @@ description:
 inputs:
   repo: { required: true }
   tag: { required: true }
-  asset: { required: true }
-  dest: { required: true }
-outputs:
-  dest-dir:
-    value: ${{ steps.dest-dir.outputs.path }}
+  output: { required: true }
+  pattern: { required: true }
 runs:
   using: composite
   steps:
-    - name: Require repo
-      if: (!inputs.repo)
-      shell: /bin/sh -Cefu -- {0}
-      run: exit 1
-    - name: Require tool
-      if: (!inputs.tool)
-      shell: /bin/sh -Cefu -- {0}
-      run: exit 1
-    - name: Require version
-      if: (!inputs.version)
-      shell: /bin/sh -Cefu -- {0}
-      run: exit 1
-    - name: Require dest
-      if: (!inputs.dest)
-      shell: /bin/sh -Cefu -- {0}
-      run: exit 1
-    - name: Create temporary file
-      id: temp-file
-      uses: $/.github/actions/mktemp
     - name: Download
       env:
         arg_token: ${{ github.token }}
         arg_repo: ${{ inputs.repo }}
-        arg_tag: v${{ inputs.version }}
-        arg_filepath: ${{ steps.temp-file.outputs.path }}
-        arg_pattern: ${{ inputs.asset }}
+        arg_tag: ${{ inputs.tag }}
+        arg_output: ${{ inputs.output }}
+        arg_pattern: ${{ inputs.pattern }}
       shell: /bin/sh -Cefu -- {0}
       run: |-
-        set "$arg_token" "$arg_repo" "$arg_tag" "$arg_filepath" "arg_pattern"
-        unset -v arg_token arg_repo arg_tag arg_filepath arg_pattern
-        CLICOLOR_FORCE=1 ${{ case(!runner.debug, '', 'GH_DEBUG=1 ') }}GH_TOKEN=${1:?} exec \
+        set -- "$arg_token" "$arg_repo" "$arg_tag" "$arg_output" "arg_pattern"
+        unset -v arg_token arg_repo arg_tag arg_output arg_pattern
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
+        CLICOLOR_FORCE=1 ${{ case(!runner.debug, '', 'GH_DEBUG=1 ') }} GH_TOKEN=${1:?} exec \
           gh release -R "${2:?}" download --clobber -O "${4:?}" -p "${5:?} -- "${3:?}"
     - name: Verify (retries attestation verification, but not ref sha lookup)
       shell: /bin/sh -Cefu -- {0}
       env:
         arg_token: ${{ github.token }}
         arg_repo: ${{ inputs.repo }}
-        arg_tag: v${{ inputs.version }}
-        arg_filepath: ${{ steps.temp-file.outputs.path }}
+        arg_tag: ${{ inputs.tag }}
+        arg_output: ${{ inputs.output }}
       run: |-
         set -- "$arg_token" "$arg_repo" "$arg_tag" "$arg_filepath"
         unset -v arg_token arg_repo arg_tag arg_filepath
         . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
-        CLICOLOR_FORCE=1 ${{ case(!runner.debug, '', 'GH_DEBUG=1 ') }}GH_TOKEN=${1:?} exec \
-          gh release -R "${2:?}" verify-asset -- "${3:?}" "${4:?}"
-    - name: Extract
-      shell: /bin/sh -Cefu -- {0}
-      env:
-        arg_dir: ${{ inputs.dest }}
-        arg_archive: ${{ steps.temp-file.outputs.path }}
-      run: |-
-        set -- "$arg_dir" "$arg_archive"
-        unset -v arg_dir arg_archive
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
-        exec /usr/bin/tar -C "${1:?}" -xkf "${2:?}" --
-    - name: Remove temporary file
-      if: (!cancelled()) && steps.temp-file.outcome == 'success'
-      shell: /bin/sh -Cefu -- {0}
-      env:
-        arg_file: ${{ steps.temp-file.outputs.path }}
-      run: |-
-        set -- "$arg_file"
-        unset -v arg_file
-        command -p rm -- "${1:?}"
+        CLICOLOR_FORCE=1 ${{ case(!runner.debug, '', 'GH_DEBUG=1 ') }} GH_TOKEN=${1:?} exec \
+          gh release -R "${1:?}" verify-asset -- "${2:?}" "${3:?}"

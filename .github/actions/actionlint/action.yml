@@ -7,19 +7,41 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Create download directory
-      id: download-dir
+    - name: Create temp file
+      id: temp-file
       uses: $/.github/actions/mktemp
-      with:
-        directory: true
     - name: Download
       id: download
       uses: $/.github/actions/gh-release-download
       with:
         repo: kjanat/actionlint
         tag: v1.17.1
-        asset: actionlint_1.17.1_linux_amd64.tar.gz
-        dest: ${{ steps.download-dir.outputs.path }}
+        output: ${{ steps.temp-file.outputs.path }}
+        pattern: actionlint_1.17.1_linux_amd64.tar.gz
+    - name: Create temp dir
+      id: temp-dir
+      uses: $/.github/actions/mktemp
+      with:
+        directory: true
+    - name: Extract
+      shell: /bin/sh -Cefu -- {0}
+      env:
+        arg_dir: ${{ steps.temp-dir.outputs.path }}
+        arg_archive: ${{ steps.temp-file.outputs.path }}
+      run: |-
+        set -- "$arg_dir" "$arg_archive"
+        unset -v arg_dir arg_archive
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
+        exec /usr/bin/tar -C "${1:?}" -xkf "${2:?}" --
+    - name: Remove temp file
+      if: (!cancelled()) && steps.temp-file.outcome == 'success'
+      shell: /bin/sh -Cefu -- {0}
+      env:
+        arg_file: ${{ steps.temp-file.outputs.path }}
+      run: |-
+        set -- "$arg_file"
+        unset -v arg_file
+        command -p rm -R -- "${1:?}"
     - name: Get configuration
       id: config
       shell: /bin/sh -Cefu -- {0}
@@ -42,7 +64,7 @@ runs:
     - name: Run
       shell: sh
       env:
-        arg_1: ${{ steps.download-dir.outputs.path }}
+        arg_1: ${{ steps.temp-dir.outputs.path }}
         arg_2: ${{ steps.config.outputs.result }}
       run: |-
         set -Cfu "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
@@ -53,11 +75,11 @@ runs:
       uses: $/.github/actions/core-remove-matcher
       with:
         data: ${{ github.action_path }}/actionlint-matcher.json
-    - name: Remove download directory
-      if: (!cancelled()) && steps.download-dir.outcome == 'success'
+    - name: Remove temp dir
+      if: (!cancelled()) && steps.temp-dir.outcome == 'success'
       shell: /bin/sh -Cefu -- {0}
       env:
-        arg_file: ${{ steps.download-dir.outputs.path }}
+        arg_file: ${{ steps.temp-dir.outputs.path }}
       run: |-
         set -- "$arg_file"
         unset -v arg_file

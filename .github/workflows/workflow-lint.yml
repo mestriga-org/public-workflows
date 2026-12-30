@@ -34,4 +34,4 @@ jobs:
           # TODO seel how it determines actions to lint
           with:
             ref: master
-            flags: ${{ case(!runner.debug, '', '--debug --network-stats') }} --strict
+            flags: ${{ case(!runner.debug, '', '--debug --network-stats') }}

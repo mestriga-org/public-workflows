@@ -24,7 +24,7 @@ runs:
         unset -v arg_token arg_repo arg_tag arg_output arg_pattern
         . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         CLICOLOR_FORCE=1 ${{ case(!runner.debug, '', 'GH_DEBUG=1 ') }} GH_TOKEN=${1:?} exec \
-          gh release -R "${2:?}" download --clobber -O "${4:?}" -p "${5:?} -- "${3:?}"
+          gh release -R "${2:?}" download --clobber -O "${4:?}" -p "${5:?}" -- "${3:?}"
     - name: Verify (retries attestation verification, but not ref sha lookup)
       shell: /bin/sh -Cefu -- {0}
       env:

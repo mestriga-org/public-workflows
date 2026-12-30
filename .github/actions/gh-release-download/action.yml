@@ -38,8 +38,6 @@ runs:
       run: |-
         set -- "$INPUT_REPO" "$INPUT_TAG" "$INPUT_FILE"
         unset -v INPUT_REPO INPUT_TAG INPUT_FILE
-        case $INPUT_DEBUG in ('') ;; (*) export GH_DEBUG=1; esac
-        unset -v INPUT_DEBUG
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"

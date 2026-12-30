@@ -15,9 +15,16 @@ runs:
     - name: Create
       id: mktemp
       shell: /bin/sh -Cefu -- {0}
+      env:
+        INPUT_DIRECTORY: ${{ inputs.directory  }}
       run: |-
+        unset -v directory
+        case $INPUT_DIRECTORY in (true) directory=d;; (false) directory=;; (*)
+          command -p false
+        esac
+        unset -v INPUT_DIRECTORY
         {
           command -p echo 'result<<EOF'
-          /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"
+          /usr/bin/mktemp -"$directory"p "${RUNNER_TEMP:?}"
           command -p echo EOF
         }>>"${GITHUB_OUTPUT}"

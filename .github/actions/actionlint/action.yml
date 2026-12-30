@@ -57,16 +57,20 @@ runs:
     - name: Run
       shell: /bin/sh -Cefu -- {0}
       env:
-        arg_1: ${{ steps.temp-dir.outputs.path }}
+        INPUT_EXECUTABLE: ${{ steps.temp-dir.outputs.path }}/actionlint
         INPUT_CONFIG_FILE: ${{ steps.config.outputs.result }}
+        INPUT_DEBUG: ${{ runner.debug }}
       run: |-
-        set -Cfu "${arg_1?}"
-        unset -v arg_1
+        unset -v executable; executable=$INPUT_EXECUTABLE; unset -v INPUT_EXECUTABLE
         unset -v config_file; config_file=$INPUT_CONFIG_FILE; unset -v INPUT_CONFIG_FILE
+        case $INPUT_DEBUG in ('') ;; (1) set -- --debug ;; (*)
+          command -p false
+        esac
+        unset -v INPUT_DEBUG
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
-        exec "${1:?}"/actionlint${{ case(!runner.debug, '', ' -debug') }} -color -config-file "${config_file:?}"
+        exec "${executable:?}" "$@" -color -config-file "${config_file:?}"
     - name: Remove problem matcher
       if: always() && steps.add-matcher.outcome != 'skipped'
       uses: $/.github/actions/core-remove-matcher

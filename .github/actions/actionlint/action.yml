@@ -17,8 +17,8 @@ runs:
       uses: $/.github/actions/gh-release-download
       with:
         repo: kjanat/actionlint
-        tool: actionlint
-        version: 1.17.1
+        tag: v1.17.1
+        asset: actionlint_1.17.1_linux_amd64.tar.gz
         dest: ${{ steps.download-dir.outputs.path }}
     - name: Get configuration
       id: config

@@ -9,7 +9,7 @@ runs:
   steps:
     - name: Require boolean no-global
       if: (!contains(fromJson('["true", "false"]'), toJson(fromJson(inputs.no-global))))
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: exit 1
     - name: Prepare args
       if: inputs.files

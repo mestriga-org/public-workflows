@@ -10,7 +10,7 @@ runs:
   steps:
     - name: Require boolean directory
       if: (!contains(fromJson('["true", "false"]'), toJson(fromJson(inputs.directory))))
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: exit 1
     - name: Create
       id: mktemp

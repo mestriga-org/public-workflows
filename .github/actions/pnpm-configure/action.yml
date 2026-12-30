@@ -7,7 +7,7 @@ runs:
   steps:
     - name: Validate $PNPM_CONFIG_HOME
       if: env.PNPM_CONFIG_HOME
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: exit 1
     - name: Write global pnpm config file
       shell: /bin/sh -Cefu -- {0}

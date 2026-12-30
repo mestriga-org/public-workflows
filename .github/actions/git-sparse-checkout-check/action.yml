@@ -7,8 +7,8 @@ runs:
   steps:
     - name: Require paths
       if: (!inputs.paths)
-      shell: sh
-      run: ">&2 command -p echo 'Input required and not supplied: repo; exit 1"
+      shell: /bin/sh -Cefu -- {0}
+      run: exit 1
     - name: Validate checkout
       env:
         GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true

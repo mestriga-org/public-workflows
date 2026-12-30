@@ -7,7 +7,7 @@ runs:
   steps:
     - name: Validate $GIT_CONFIG_GLOBAL
       if: env.GIT_CONFIG_GLOBAL
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: exit 1
     - name: Export $GIT_TERMINAL_PROMPT
       shell: /bin/sh -Cefu -- {0}

@@ -22,10 +22,8 @@ runs:
         dest: ${{ steps.download-dir.outputs.path }}
     - name: Get configuration
       id: config
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         unset -v result
         for result in .github/actionlint.yaml .github/actionlint.yml; do
             if command -p [ -e "${result:?}" ]
@@ -35,7 +33,7 @@ runs:
             result=
         done
         case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml; esac
-        >>${GITHUB_OUTPUT:?} command -p printf 'result=%s\n' "${result:?}"
+        >>${GITHUB_OUTPUT:?} command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
     - name: Add problem matcher
       uses: $/.github/actions/core-add-matcher
       with:
@@ -59,7 +57,5 @@ runs:
       if: (!cancelled()) && steps.download-dir.outcome == 'success'
       shell: /bin/sh -Cefu -- {0}
       env:
-        arg_1: ${{ steps.download-dir.outputs.path }}
-      run: |-
-        set -Cfu -- "${arg_1}"; unset -v arg_1
-        command -p rm -R -- "${1:?}"
+        file: ${{ steps.download-dir.outputs.path }}
+      run: command -p rm -R -- "${file:?}"

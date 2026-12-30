@@ -12,11 +12,10 @@ runs:
     - name: Validate checkout
       env:
         GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
-        arg_1: ${{ inputs.paths }}
-      shell: bash # for -o lastpipe
+        path: ${{ inputs.paths }}
+      shell: /bin/bash --posix -Cefuo pipefail -- {0}
       run: |-
-        set -Cfu -o posix -- "${arg_1?}"; unset -v arg_1
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
+        set -- "$path"
         unset -v path
         {
             set --
@@ -27,6 +26,7 @@ runs:
         } <<EOF
         ${1:?}
         EOF
+        shopt -s lastpipe
         command -p printf '%s\0' "$@" |
             exec git sparse-checkout check-rules -z |
             {

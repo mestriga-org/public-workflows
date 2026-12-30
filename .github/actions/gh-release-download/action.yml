@@ -67,7 +67,5 @@ runs:
       if: (!cancelled()) && steps.temp-file.outcome == 'success'
       shell: /bin/sh -Cefu -- {0}
       env:
-        arg_1: ${{ steps.temp-file.outputs.path }}
-      run: |-
-        set -Cfu -- "${arg_1?}"; unset -v arg_1
-        command -p rm -- "${1:?}"
+        file: ${{ steps.temp-file.outputs.path }}
+      run: command -p rm -- "${file:?}"

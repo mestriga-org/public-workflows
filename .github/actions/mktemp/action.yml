@@ -14,12 +14,10 @@ runs:
       run: exit 1
     - name: Create
       id: mktemp
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         {
           command -p echo 'result<<EOF'
-          command /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"
+          /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"
           command -p echo EOF
         }>>${GITHUB_OUTPUT}

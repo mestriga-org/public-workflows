@@ -7,42 +7,33 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Create temp file
-      id: temp-file
+    - name: Create temp dir
+      id: temp-dir
       uses: $/.github/actions/mktemp
+      with:
+        directory: true
     - name: Download
       id: download
       uses: $/.github/actions/gh-release-download
       with:
         repo: kjanat/actionlint
         tag: v1.17.1
-        output: ${{ steps.temp-file.outputs.path }}
+        output: ${{ steps.temp-dir.outputs.path }}/actionlint.tar.gz
         pattern: actionlint_1.17.1_linux_amd64.tar.gz
-    - name: Create temp dir
-      id: temp-dir
-      uses: $/.github/actions/mktemp
-      with:
-        directory: true
+    # TODO prevent symlink extraction
+    # TODO filter extracted attributes
     - name: Extract
       shell: /bin/sh -Cefu -- {0}
       env:
         INPUT_DIR: ${{ steps.temp-dir.outputs.path }}
-        INPUT_ARCHIVE: ${{ steps.temp-file.outputs.path }}
+        INPUT_ARCHIVE: ${{ steps.temp-dir.outputs.path }}/actionlint.tar.gz
       run: |-
         unset -v dir; dir=$INPUT_DIR; unset -v INPUT_DIR
         unset -v archive; archive=$INPUT_ARCHIVE; unset -v INPUT_ARCHIVE
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
-        exec /usr/bin/tar -C "${dir:?}" -xkf "${archive:?}" --
-    - name: Remove temp file
-      if: (!cancelled()) && steps.temp-file.outcome == 'success'
-      shell: /bin/sh -Cefu -- {0}
-      env:
-        INPUT_FILE: ${{ steps.temp-file.outputs.path }}
-      run: |-
-        unset -v file; file=$INPUT_FILE; unset -v INPUT_FILE
-        command -p rm -- "${file:?}"
+        exec /usr/bin/tar -C "${dir:?}" -xkf "${archive:?}" -- actionlint
     - name: Get configuration
       id: config
       shell: /bin/sh -Cefu -- {0}

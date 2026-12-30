@@ -7,21 +7,8 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Install
-      env:
-        GH_DEBUG: ${{ runner.debug }}
-        GH_TOKEN: ${{ github.token }}
-      shell: sh
-      run: |-
-        set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
-        CLICOLOR_FORCE=1 exec gh extension install -- github/gh-actions-lock
-    - name: Run
-      env:
-        GH_DEBUG: ${{ runner.debug }}
-        GH_TOKEN: ${{ github.token }}
-      shell: sh
-      run: |-
-        set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
-        CLICOLOR_FORCE=1 exec gh actions-lock --verify --fail-on-warning
+    - name: Verify
+      # TODO: CLICOLOR_FORCE=1, action-lock version
+      uses: github/gh-actions-lock@verify/v0.5.1 # zizmor: ignore[unpinned-uses]
+      with:
+        args: --verify --fail-on-warning

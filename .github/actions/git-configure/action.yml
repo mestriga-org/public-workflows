@@ -12,7 +12,7 @@ runs:
     - name: Export $GIT_TERMINAL_PROMPT
       shell: /bin/sh -Cefu -- {0}
       run: |-
-        >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
+        >>"${GITHUB_ENV:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false
     - name: Write global Git config file
       shell: /bin/sh -Cefu -- {0}

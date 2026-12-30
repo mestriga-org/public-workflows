@@ -56,7 +56,7 @@ runs:
             result=
         done
         case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml; esac
-        >>${GITHUB_OUTPUT:?} command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
+        >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
     - name: Add problem matcher
       id: add-matcher
       uses: $/.github/actions/core-add-matcher

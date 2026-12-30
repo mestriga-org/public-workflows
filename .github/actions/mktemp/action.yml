@@ -20,4 +20,4 @@ runs:
           command -p echo 'result<<EOF'
           /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"
           command -p echo EOF
-        }>>${GITHUB_OUTPUT}
+        }>>"${GITHUB_OUTPUT}"

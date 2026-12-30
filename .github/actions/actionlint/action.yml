@@ -82,7 +82,7 @@ runs:
       with:
         data: ${{ github.action_path }}/actionlint-matcher.json
     - name: Remove temp dir
-      if: (!cancelled()) && steps.temp-dir.outcome == 'success'
+      if: (!cancelled()) && steps.temp-dir2.outcome == 'success'
       shell: /bin/sh -Cefu -- {0}
       env:
         INPUT_FILE: ${{ steps.temp-dir.outputs.path }}

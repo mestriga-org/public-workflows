@@ -47,7 +47,7 @@ runs:
         [http]
         sslVersion = tlsv1.3
         [index]
-        #sparse
+        ;sparse
         threads
         [init]
         defaultBranch = main

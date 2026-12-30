@@ -6,10 +6,8 @@ runs:
   using: composite
   steps:
     - name: Export variables
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             AZURE_CORE_COLLECT_TELEMETRY false \
             AZURE_CORE_DISABLE_PROGRESS_BAR true \

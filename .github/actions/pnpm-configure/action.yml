@@ -10,10 +10,8 @@ runs:
       shell: sh
       run: exit 1
     - name: Write global pnpm config file
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         CDPATH='' cd -- "${XDG_CONFIG_HOME:?}"/
         command -p mkdir -p pnpm
         # shellcheck disable=SC2016
@@ -34,9 +32,7 @@ runs:
         verifyDepsBeforeRun: error'
     - name: Append runner debugging mode settting to pnpm global config file
       if: runner.debug
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         >>"${XDG_CONFIG_HOME:?}"/pnpm/config.yaml command -p printf '%s\n' \
         'logLevel: debug'

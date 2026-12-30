@@ -12,13 +12,11 @@ runs:
     - name: Export $GIT_TERMINAL_PROMPT
       shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false
     - name: Write global Git config file
       shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu
         >~/.gitconfig command -p printf '%s\n' \
         '[checkout]
         workers = 0
@@ -90,7 +88,6 @@ runs:
       if: runner.debug
       shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu
         >>~/.gitconfig command -p printf '%s\n' \
         '[trace2]
         normalTarget = true'

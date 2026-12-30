@@ -17,16 +17,16 @@ runs:
         CLICOLOR_FORCE: 1
         GH_DEBUG: ${{ runner.debug }}
         GH_TOKEN: ${{ github.token }}
-        arg_repo: ${{ inputs.repo }}
-        arg_output: ${{ inputs.output }}
-        arg_pattern: ${{ inputs.pattern }}
-        arg_tag: ${{ inputs.tag }}
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_PATTERN: ${{ inputs.pattern }}
+        INPUT_TAG: ${{ inputs.tag }}
       shell: /bin/sh -Cefu -- {0}
       run: |-
-        unset -v repo; repo=$arg_repo; unset -v arg_repo
-        unset -v output; output=$arg_output; unset -v arg_output
-        unset -v pattern; pattern=$arg_pattern; unset -v arg_pattern
-        unset -v tag; tag=$arg_tag; unset -v arg_tag
+        unset -v repo; repo=$INPUT_REPO; unset -v INPUT_REPO
+        unset -v output; output=$INPUT_OUTPUT; unset -v INPUT_OUTPUT
+        unset -v pattern; pattern=$INPUT_PATTERN; unset -v INPUT_PATTERN
+        unset -v tag; tag=$INPUT_TAG; unset -v INPUT_TAG
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
@@ -37,13 +37,13 @@ runs:
       env:
         CLICOLOR_FORCE: 1
         GH_TOKEN: ${{ github.token }}
-        arg_repo: ${{ inputs.repo }}
-        arg_tag: ${{ inputs.tag }}
-        arg_filepath: ${{ inputs.output }}
+        INPUT_REPO: ${{ inputs.repo }}
+        INPUT_TAG: ${{ inputs.tag }}
+        INPUT_FILEPATH: ${{ inputs.output }}
       run: |-
-        unset -v repo; repo=$arg_repo; unset -v arg_repo
-        unset -v tag; tag=$arg_tag; unset -v arg_tag
-        unset -v filepath; filepath=$arg_filepath; unset -v arg_filepath
+        unset -v repo; repo=$INPUT_REPO; unset -v INPUT_REPO
+        unset -v tag; tag=$INPUT_TAG; unset -v INPUT_TAG
+        unset -v filepath; filepath=$INPUT_FILEPATH; unset -v INPUT_FILEPATH
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"

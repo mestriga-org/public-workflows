@@ -57,10 +57,9 @@ runs:
         data: ${{ github.action_path }}/actionlint-matcher.json
     - name: Remove download directory
       if: (!cancelled()) && steps.download-dir.outcome == 'success'
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       env:
         arg_1: ${{ steps.download-dir.outputs.path }}
       run: |-
         set -Cfu -- "${arg_1}"; unset -v arg_1
-        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         command -p rm -R -- "${1:?}"

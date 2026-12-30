@@ -8,7 +8,7 @@ runs:
     - name: Write Git configuration
       shell: /bin/sh -Cefu -- {0}
       run: |-
-        case ${GIT_CONFIG_GLOBAL.} in ('') ;; (*) command -p false; esac
+        case ${GIT_CONFIG_GLOBAL+.} in ('') ;; (*) command -p false; esac
         >>"${GITHUB_ENV:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false
         >~/.gitconfig command -p printf '%s\n' \

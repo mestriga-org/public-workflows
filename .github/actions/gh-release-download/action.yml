@@ -24,7 +24,7 @@ runs:
       shell: /bin/sh -Cefu -- {0}
       run: |-
         unset -v repo; repo=$arg_repo; unset -v arg_repo
-        unset -v output; output=$arg_output; unset -v output
+        unset -v output; output=$arg_output; unset -v arg_output
         unset -v pattern; pattern=$arg_pattern; unset -v arg_pattern
         unset -v tag; tag=$arg_tag; unset -v arg_tag
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL

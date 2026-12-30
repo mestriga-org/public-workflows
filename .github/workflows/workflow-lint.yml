@@ -26,3 +26,5 @@ jobs:
           uses: $/.github/actions/zizmor
         - name: Actionlint preview
           uses: kjanat/actionlint/preview@master
+          with:
+            verbose: ${{ case(!runner.debug, 'false', 'true') }}

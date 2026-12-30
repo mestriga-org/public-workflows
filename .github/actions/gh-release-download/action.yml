@@ -28,8 +28,7 @@ runs:
         unset -v pattern; pattern=$arg_pattern; unset -v arg_pattern
         unset -v tag; tag=$arg_tag; unset -v arg_tag
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        local token; unset -v token;
-        </proc/sys/kernel/random/uuid IFS= read -r token
+        unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
         exec gh release -R "${repo:?}" download --clobber -O "${output:?}" -p "${pattern:?}" -- "${tag:?}"
     - name: Verify
@@ -46,7 +45,6 @@ runs:
         unset -v tag; tag=$arg_tag; unset -v arg_tag
         unset -v filepath; filepath=$arg_filepath; unset -v arg_filepath
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
-        local token; unset -v token;
-        </proc/sys/kernel/random/uuid IFS= read -r token
+        unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
         exec gh release -R "${repo:?}" verify-asset -- "${tag:?}" "${filepath:?}"

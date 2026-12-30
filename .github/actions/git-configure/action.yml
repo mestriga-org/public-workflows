@@ -5,18 +5,12 @@ description:
 runs:
   using: composite
   steps:
-    - name: Validate $GIT_CONFIG_GLOBAL
-      if: env.GIT_CONFIG_GLOBAL
-      shell: /bin/sh -Cefu -- {0}
-      run: exit 1
-    - name: Export $GIT_TERMINAL_PROMPT
+    - name: Write Git configuration
       shell: /bin/sh -Cefu -- {0}
       run: |-
+        case ${GIT_CONFIG_GLOBAL.} in ('') ;; (*) command -p false; esac
         >>"${GITHUB_ENV:?}" command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false
-    - name: Write global Git config file
-      shell: /bin/sh -Cefu -- {0}
-      run: |-
         >~/.gitconfig command -p printf '%s\n' \
         '[checkout]
         workers = 0

@@ -5,13 +5,10 @@ description:
 runs:
   using: composite
   steps:
-    - name: Validate $PNPM_CONFIG_HOME
-      if: env.PNPM_CONFIG_HOME
-      shell: /bin/sh -Cefu -- {0}
-      run: exit 1
-    - name: Write global pnpm config file
+    - name: Write pnpm configuration
       shell: /bin/sh -Cefu -- {0}
       run: |-
+        case ${PNPM_CONFIG_HOME+.} in ('') ;; (*) command -p false; esac
         CDPATH='' cd -- "${XDG_CONFIG_HOME:?}"/
         command -p mkdir -p pnpm
         # shellcheck disable=SC2016
@@ -20,7 +17,9 @@ runs:
         color: always
         engineStrict: true
         fetchRetryMaxtimeout: 10000
-        fetchTimeout: 15000
+        fetchTimeout: 15000${{
+        case(!runner.debug, '', '
+        logLevel: debug') }}
         minimumReleaseAgeIgnoreMissingTime: false
         minimumReleaseAgeStrict: true
         modulesCacheMaxAge: 0
@@ -30,9 +29,3 @@ runs:
         shellEmulator: true
         trustPolicy: no-downgrade
         verifyDepsBeforeRun: error'
-    - name: Append runner debugging mode settting to pnpm global config file
-      if: runner.debug
-      shell: /bin/sh -Cefu -- {0}
-      run: |-
-        >>"${XDG_CONFIG_HOME:?}"/pnpm/config.yaml command -p printf '%s\n' \
-        'logLevel: debug'

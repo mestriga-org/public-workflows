@@ -83,7 +83,7 @@ runs:
       if: (!cancelled()) && steps.temp-dir.outcome == 'success'
       shell: /bin/sh -Cefu -- {0}
       env:
-        INPUT_FILE: ${{ steps.temp-file.outputs.path }}
+        INPUT_FILE: ${{ steps.temp-dir.outputs.path }}
       run: |-
         unset -v file; file=$INPUT_FILE; unset -v INPUT_FILE
         command -p rm -R -- "${file:?}"

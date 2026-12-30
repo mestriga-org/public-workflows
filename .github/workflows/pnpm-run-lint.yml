@@ -37,9 +37,15 @@ jobs:
         # This requires a package.json with a packageManager field matching "pnpm@"
         # The version may be partial
         uses: pnpm/setup@v3.2.0
+        env:
+            FORCE_COLOR: 3
+            PNPM_CONFIG_COLOR: always
         with:
           require-lockfile: true
       - name: Pnpm run lint
+        # could instead combine stream with aggregate-output
+        # pnpm uses chalk, that recognizes GHA with FORCE_COLOR=true
+        # pnpm generates github action groups
         run: |-
           set -Cfu
           unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL

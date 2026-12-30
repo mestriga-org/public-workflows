@@ -11,10 +11,10 @@ runs:
     - name: Create
       id: mktemp
       shell: /bin/sh -Cefu -- {0}
+      # actionlint:ignore-next-line script-interpolation -- input used only as condition
       run: |-
         {
           command -p echo 'result<<EOF'
-          # actionlint:ignore-next-line script-interpolation -- input used only as condition
           /usr/bin/mktemp -${{ case(fromJson(inputs.directory), 'd', '') }}p "${RUNNER_TEMP:?}"
           command -p echo EOF
         }>>"${GITHUB_OUTPUT}"

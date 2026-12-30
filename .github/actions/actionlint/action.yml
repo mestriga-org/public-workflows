@@ -57,20 +57,15 @@ runs:
     - name: Run
       shell: /bin/sh -Cefu -- {0}
       env:
-        INPUT_EXECUTABLE: ${{ steps.temp-dir.outputs.path }}/actionlint
+        INPUT_DIR: ${{ steps.temp-dir.outputs.path }}
         INPUT_CONFIG_FILE: ${{ steps.config.outputs.result }}
-        INPUT_DEBUG: ${{ runner.debug }}
       run: |-
-        unset -v executable; executable=$INPUT_EXECUTABLE; unset -v INPUT_EXECUTABLE
-        unset -v config_file; config_file=$INPUT_CONFIG_FILE; unset -v INPUT_CONFIG_FILE
-        case $INPUT_DEBUG in ('') ;; (1) set -- --debug ;; (*)
-          command -p false
-        esac
-        unset -v INPUT_DEBUG
+        set -- "$INPUT_DIR" "${INPUT_CONFIG_FILE}"
+        unset -v INPUT_DIR INPUT_CONFIG_FILE
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
-        exec "${executable:?}" "$@" -color -config-file "${config_file:?}"
+        exec "${1:?}"/actionlint${{ case(!runner.debug, '', ' --debug') }} -color -config-file "${2:?}"
     - name: Remove problem matcher
       if: always() && steps.add-matcher.outcome != 'skipped'
       uses: $/.github/actions/core-remove-matcher
@@ -82,5 +77,6 @@ runs:
       env:
         INPUT_FILE: ${{ steps.temp-dir.outputs.path }}
       run: |-
-        set -- "$INPUT_FILE"; unset -v INPUT_FILE
+        set -- "$INPUT_FILE"
+        unset -v INPUT_FILE
         command -p rm -R -- "${1:?}"

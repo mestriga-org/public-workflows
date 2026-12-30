@@ -24,3 +24,5 @@ jobs:
           uses: $/.github/actions/actionlint
         - name: Zizmor
           uses: $/.github/actions/zizmor
+        - name: Actionlint preview
+          uses: kjanat/actionlint/preview@master

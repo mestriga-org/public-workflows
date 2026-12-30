@@ -19,6 +19,7 @@ runs:
         # shellcheck disable=SC2016
         >pnpm/config.yaml command -p printf '%s\n' \
         'bail: false
+        color: always
         engineStrict: true
         fetchRetryMaxtimeout: 10000
         fetchTimeout: 15000

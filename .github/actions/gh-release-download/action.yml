@@ -16,12 +16,13 @@ runs:
       env:
         GH_DEBUG: ${{ runner.debug }}
         GH_TOKEN: ${{ github.token }}
-        GH_REPO: ${{ inputs.repo }}
+        INPUT_REPO: ${{ inputs.repo }}
         INPUT_OUTPUT: ${{ inputs.output }}
         INPUT_PATTERN: ${{ inputs.pattern }}
         INPUT_TAG: ${{ inputs.tag }}
       shell: /bin/sh -Cefu -- {0}
       run: |-
+        unset v repo; repo=$INPUT_REPO; unset -v INPUT_REPO
         unset -v output; output=$INPUT_OUTPUT; unset -v INPUT_OUTPUT
         unset -v pattern; pattern=$INPUT_PATTERN; unset -v INPUT_PATTERN
         unset -v tag; tag=$INPUT_TAG; unset -v INPUT_TAG
@@ -35,13 +36,13 @@ runs:
       env:
         GH_DEBUG: ${{ runner.debug }}
         GH_TOKEN: ${{ github.token }}
-        GH_REPO: ${{ inputs.repo }}
+        INPUT_REPO: ${{ inputs.repo }}
         INPUT_TAG: ${{ inputs.tag }}
         INPUT_FILE_PATH: ${{ inputs.output }}
       run: |-
-        unset -v tag; tag=$INPUT_TAG; unset -v INPUT_TAG
-        unset -v file_path; file_path=$INPUT_FILE_PATH; unset -v INPUT_FILE_PATH
+        set -- "$INPUT_REPO" "$INPUT_TAG" "$INPUT_FILE_PATH"
+        unset -v INPUT_REPO INPUT_TAG INPUT_FILE_PATH
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
-        CLICOLOR_FORCE=1 exec gh release -R "${repo:?}" verify-asset -- "${tag:?}" "${file_path:?}"
+        CLICOLOR_FORCE=1 exec gh release -R "${1:?}" verify-asset -- "${2:?}" "${3:?}"

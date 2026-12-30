@@ -10,13 +10,13 @@ runs:
       shell: sh
       run: exit 1
     - name: Export $GIT_TERMINAL_PROMPT
-      shell: /bin/sh -Cefu
+      shell: /bin/sh -Cefu -- ${0}
       run: |-
         set -Cfu
         >>${GITHUB_ENV:?} command -p printf '%s<<EOF\n%s\nEOF\n' \
             GIT_TERMINAL_PROMPT false
     - name: Write global Git config file
-      shell: /bin/sh -Cefu
+      shell: /bin/sh -Cefu -- ${0}
       run: |-
         set -Cfu
         >~/.gitconfig command -p printf '%s\n' \
@@ -88,7 +88,7 @@ runs:
         useRelativePaths'
     - name: Append runner debug mode settings to global Git config file
       if: runner.debug
-      shell: /bin/sh -Cefu
+      shell: /bin/sh -Cefu -- ${0}
       run: |-
         set -Cfu
         >>~/.gitconfig command -p printf '%s\n' \

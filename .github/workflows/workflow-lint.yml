@@ -26,9 +26,12 @@ jobs:
           uses: $/.github/actions/zizmor
         - name: Actionlint preview
           env:
-            GIT_TRACE2: false
+            GIT_TRACE2: false # breaks git-ls-files call in actionlint preview
           uses: kjanat/actionlint/preview@master
-          # TODO pass --strict, --network-stats
+          # TODO --new-from-rev REV
           # TODO shared network policy
-          #with:
-          #  verbose: ${{ case(!runner.debug, 'false', 'true') }}
+          # -tool shellcheck='rshellcheck -o all'
+          # TODO seel how it determines actions to lint
+          with:
+            ref: master
+            flags: ${{ case(!runner.debug, '', '--debug --network-stats') }} --strict

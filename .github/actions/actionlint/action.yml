@@ -57,5 +57,8 @@ runs:
       if: (!cancelled()) && steps.download-dir.outcome == 'success'
       shell: /bin/sh -Cefu -- {0}
       env:
-        file: ${{ steps.download-dir.outputs.path }}
-      run: command -p rm -R -- "${file:?}"
+        arg_file: ${{ steps.download-dir.outputs.path }}
+      run: |-
+        set -- "$arg_file"
+        unset -v arg_file
+        command -p rm -R -- "${1:?}"

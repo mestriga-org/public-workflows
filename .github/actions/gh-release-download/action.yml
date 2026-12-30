@@ -37,13 +37,13 @@ runs:
       env:
         GH_DEBUG: ${{ runner.debug }}
         GH_TOKEN: ${{ github.token }}
-        arg_1: ${{ steps.temp-file.outputs.path  }}
+        arg_1: ${{ steps.temp-file.outputs.path }}
         arg_2: ${{ inputs.repo }}
         arg_3: ${{ inputs.tool }}
         arg_4: ${{ inputs.version }}
-      shell: sh
+      shell: /bin/sh -Cefu -- {0}
       run: |-
-        set -Cfu -- "${arg_1?}" "${arg_2?}" "${arg_3?}" "${arg_4?}"
+        set "${arg_1?}" "${arg_2?}" "${arg_3?}" "${arg_4?}"
         unset -v arg_1 arg_2 arg_3 arg_4
         . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
         command -p pathchk -pP "${3:?}"
@@ -52,20 +52,35 @@ runs:
         case ${4:?} in (*/*|*_*|.*|*.|*..*) command -p false; esac
         unset v os; case ${RUNNER_OS:?} in (Linux) os=linux ;; (*) command -p false; esac
         unset v arch; case ${RUNNER_ARCH:?} in (X64) arch=amd64 ;; (*) command -p false; esac
-        CLICOLOR_FORCE=1 command gh release -R "${2:?}" download --clobber -O "${1:?}" -p "${3:?}"_"${4:?}"_"${os:?}"_"${arch:?}".tar.gz -- v"${4:?}"
-        CLICOLOR_FORCE=1 exec gh release -R "${2:?}" verify-asset -- v"${4:?}" "${1:?}"
-    - name: Extract
-      shell: sh
+        CLICOLOR_FORCE=1 exec gh release -R "${2:?}" download --clobber -O "${1:?}" -p "${3:?}"_"${4:?}"_"${os:?}"_"${arch:?}".tar.gz -- v"${4:?}"
+    - name: Verify (retries attestation verification, but not ref sha lookup)
+      shell: /bin/sh -Cefu -- {0}
       env:
-        arg_1: ${{ steps.temp-file.outputs.path }}
-        arg_2: ${{ inputs.dest }}
+        arg_ghtoken: ${{ github.token }}
+        arg_repo: ${{ inputs.repo }}
+        arg_tag: v${{ inputs.version }}
+        arg_filepath: ${{ steps.temp-file.outputs.path }}
       run: |-
-        set -Cfu -- "${arg_1?}" "${arg_2?}"; unset -v arg_1 arg_2
+        set -- "arg_ghtoken" "arg_repo" "$arg_tag" "$arg_filepath"
+        unset -v arg_ghtoken arg_repo arg_tag arg_filepath
         . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
-        exec tar -C "${2:?}" -xkf "${1:?}" --
+        GH_TOKEN=${1:?} CLICOLOR_FORCE=1 exec gh release -R "${2:?}" verify-asset -- "${3:?}" "${4:?}"
+    - name: Extract
+      shell: /bin/sh -Cefu -- {0}
+      env:
+        arg_dir: ${{ inputs.dest }}
+        arg_archive: ${{ steps.temp-file.outputs.path }}
+      run: |-
+        set -- "$arg_dir" "$arg_archive"
+        unset -v arg_dir arg_archive
+        . "${GITHUB_ACTION_PATH}"/../include.sh; unset_oicd; stop_commands
+        exec /usr/bin/tar -C "${1:?}" -xkf "${2:?}" --
     - name: Remove temporary file
       if: (!cancelled()) && steps.temp-file.outcome == 'success'
       shell: /bin/sh -Cefu -- {0}
       env:
-        file: ${{ steps.temp-file.outputs.path }}
-      run: command -p rm -- "${file:?}"
+        arg_file: ${{ steps.temp-file.outputs.path }}
+      run: |-
+        set -- "$arg_file"
+        unset -v arg_file
+        command -p rm -- "${1:?}"

@@ -9,8 +9,8 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Locate configuration
-      id: has-config
+    - name: Get configuration
+      id: config
       shell: /bin/sh -Cefu -- {0}
       run: |-
         command -p [ -e .git ] || {
@@ -19,23 +19,19 @@ runs:
           exit 1
         }
         unset -v result
-        result=true
-        set -- \
+        for result in \
           .github/zizmor.yml \
           .github/zizmor.yaml \
           zizmor.yml \
           zizmor.yaml
-        while :; do
+        do
           if command -p [ -f "${1:?}" ]
           then break
           else case $? in (1) ;; (*) exit; esac
           fi
-          shift
-          case $# in (0)
-            result=false
-            break
-          esac
+          result=
         done
+        case $result in ('') result=${GITHUB_ACTION_PATH:?}/zizmor.yml; esac
         >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
     - name: Run
       uses: zizmorcore/zizmor-action@v0.9.2 # zizmor: ignore[unpinned-uses]
@@ -44,7 +40,7 @@ runs:
       with:
         advanced-security: false
         annotations: true
-        config: ${{ case(fromJson(steps.has-config.outputs.result), '', format('{0}/zizmor.yml', github.action_path)) }}
+        config: ${{ steps.config.outputs.result }}
         # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1

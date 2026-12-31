@@ -3,6 +3,7 @@ description: Static check GHA workflow files with actionlint
 runs:
   using: composite
   steps:
+    # ".git" (with stat)
     - name: Validate checkout
       uses: $/.github/actions/git-sparse-checkout-check
       with:
@@ -48,18 +49,22 @@ runs:
       id: config
       shell: /bin/sh -Cefu -- {0}
       run: |-
+        command -p [ -e .git ] || {
+          case $? in (1) ;; (*) exit; esac
+          >&2 command -p echo "'.'" is not a Git root
+          exit 1
+        }
         unset -v result
         for result in \
-            .github/actionlint.yaml \
-            .github/actionlint.yml
+          .github/actionlint.yaml \
+          .github/actionlint.yml
         do
-            if command -p [ -e "${result:?}" ]
-            then break
-            else case $? in (1) ;; (*) exit; esac
-            fi
-            result=
+          if command -p [ -e "${1:?}" ]
+          then break
+          else case $? in (1) ;; (*) exit; esac
+          result=
         done
-        case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml; esac
+        case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml
         >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
     - name: Add problem matcher
       id: add-matcher

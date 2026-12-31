@@ -7,15 +7,42 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
+    - name: Get configuration
+      id: config
+      shell: /bin/sh -Cefu -- {0}
+      run: |-
+        command -p [ -e .git ] || {
+          case $? in (1) ;; (*) exit; esac
+          >&2 command -p echo "'.'" is not a Git root
+          exit 1
+        }
+        unset -v result
+        for result in yaml yml json jsonc toml; do
+          result=.github/actionlint.$result
+          if command -p [ -e "${result:?}" ]
+          then break
+          else case $? in (1) ;; (*) exit; esac
+          fi
+          result=
+        done
+        case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.toml; esac
+        >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
+    # actionlint.yaml, actionlint.yml, actionlint.json, actionlint.jsonc or actionlint.toml in .github/
     - name: Run actionlint
       shell: /bin/sh -Cefu -- {0}
       env:
         ACTIONLINT_NETWORK_POLICY: ${{ github.action_path }}/network-policy.toml
         GITHUB_TOKEN: ${{ github.token }}
+        INPUT_CONFIG: ${{ steps.config.output.result  }}
       # TODO --new-from-rev REV
       # TODO pin ref
       # actionlint:ignore-next-line script-interpolation -- input only used as condition
       run: |-
+        set -- "$INPUT_CONFIG"
+        unset -v INPUT_CONFIG
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         exec npm exec -fy --loglevel=error --ignore-scripts --allow-remote=all -- \
           https://pkg.pr.new/kjanat/actionlint/@kjanat/actionlint@master \
-          ${{ case(!runner.debug, '', '--debug --network-stats ') }}--verbose --output-format=github check --hyperlinks never --
+          ${{ case(!runner.debug, '', '--debug --network-stats ') }}--verbose \
+          --config "${1:?}" --output-format=github check --hyperlinks never \
+          --

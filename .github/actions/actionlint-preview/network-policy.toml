@@ -1,9 +1,5 @@
 #:schema https://cdn.jsdelivr.net/gh/kjanat/actionlint@master/schemas/policy/network.schema.json
 
-#[defaults.network.metadata-mirrors]
-#services                   = []
-#allow-unknown-repositories = false
-
 [restrictions.network.metadata-mirrors]
 require-public       = true
 exclude-services     = ["jsdelivr"]

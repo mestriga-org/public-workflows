@@ -55,10 +55,8 @@ runs:
           exit 1
         }
         unset -v result
-        for result in \
-          .github/actionlint.yaml \
-          .github/actionlint.yml
-        do
+        for result in yaml yml; do
+          result=.github/actionlint.$result
           if command -p [ -e "${result:?}" ]
           then break
           else case $? in (1) ;; (*) exit; esac

@@ -39,7 +39,7 @@ runs:
       with:
         advanced-security: false
         annotations: true
-        config: case(fromJson(has-config.outputs.result), '', format('{0}/zizmor.yml', github.action_path))
+        config: ${{ case(fromJson(steps.has-config.outputs.result), '', format('{0}/zizmor.yml', github.action_path)) }}
         # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1

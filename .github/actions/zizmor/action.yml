@@ -2,12 +2,36 @@ name: zizmor
 description: Run zizmor
 runs:
   # ISSUE: zizmor does not follow runner.debug
+  # ISSUE: zizmor will not recognize . as repo if it is in CEILING_DIRECTORIES
   using: composite
   steps:
     - name: Validate checkout
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
+    - name: Get configuration
+      id: config
+      shell: /bin/sh -Cefu -- {0}
+      run: |-
+        command -p [ -e .git ] || {
+          case $? in (1) ;; (*) exit; esac
+          >&2 command -p echo "'.'" is not a Git root
+          exit 1
+        }
+        unset -v result
+        for result in \
+          .github/zizmor.yml \
+          .github/zizmor.yaml \
+          zizmor.yml \
+          zizmor.yaml
+        do
+          if command -p [ -f "${result:?}" ]
+          then break
+          else case $? in (1) ;; (*) exit; esac
+          fi
+          result=
+        done
+        >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
     - name: Run
       uses: zizmorcore/zizmor-action@v0.9.2 # zizmor: ignore[unpinned-uses]
       # neither action inputs nor environment variables can be used to set zizmor --verbose
@@ -15,7 +39,7 @@ runs:
       with:
         advanced-security: false
         annotations: true
-        config: ${{ github.action_path }}/zizmor.yml
+        config: case(!config.outputs.result, format('{0}/zizmor.yml', github.action_path))
         # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1

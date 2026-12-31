@@ -49,7 +49,10 @@ runs:
       shell: /bin/sh -Cefu -- {0}
       run: |-
         unset -v result
-        for result in .github/actionlint.yaml .github/actionlint.yml; do
+        for result in \
+            .github/actionlint.yaml \
+            .github/actionlint.yml
+        do
             if command -p [ -e "${result:?}" ]
             then break
             else case $? in (1) ;; (*) exit; esac

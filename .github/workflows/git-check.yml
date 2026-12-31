@@ -27,6 +27,8 @@ jobs:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             run: |-
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+              unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
+              command -p printf '::stop-commands::%s\n' "${token:?}"
               unset -v parent; parent=$(command git hash-object -t tree -- /dev/null)
               exec git -c core.whitespace=tabwidth=1,indent_with_nontab \
                   diff-index --color --cached --check "${parent:?}" --
@@ -36,6 +38,8 @@ jobs:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             run: |-
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+              unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
+              command -p printf '::stop-commands::%s\n' "${token:?}"
               command git grep --cached -qIP -e \\c@ -- || case $? in (1) exit 0 ;; (*) exit; esac
               >&2 command -p echo Null byte in text file.
               exit 1
@@ -48,6 +52,8 @@ jobs:
             shell: /bin/bash --posix -Cefuo pipefail -- {0} # for -pipefail
             run: |-
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+              unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
+              command -p printf '::stop-commands::%s\n' "${token:?}"
               shopt -s lastpipe
               exec git -c core.quotePath= \
                   ls-files -ci --exclude-standard -- | {
@@ -63,6 +69,8 @@ jobs:
             shell: /bin/bash --posix -Cefuo pipefail -- {0} # for -pipefail
             run: |-
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+              unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
+              command -p printf '::stop-commands::%s\n' "${token:?}"
               shopt -s lastpipe
               exec git -c core.quotePath= \
                   ls-files -c --format='.%(eolinfo:index)%x09.%(eolattr)%x09%(path)' -- | {

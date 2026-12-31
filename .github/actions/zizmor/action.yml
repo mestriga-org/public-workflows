@@ -25,7 +25,7 @@ runs:
           .github/zizmor.yaml \
           zizmor.yml \
           zizmor.yaml
-        do
+        while :; do
           if command -p [ -f "${1:?}" ]
           then break
           else case $? in (1) ;; (*) exit; esac

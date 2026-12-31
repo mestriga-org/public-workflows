@@ -9,8 +9,8 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Get configuration
-      id: config
+    - name: Test configuration
+      id: has-config
       shell: /bin/sh -Cefu -- {0}
       run: |-
         command -p [ -e .git ] || {
@@ -26,10 +26,10 @@ runs:
           zizmor.yaml
         do
           if command -p [ -f "${result:?}" ]
-          then break
+          then result=true; break
           else case $? in (1) ;; (*) exit; esac
           fi
-          result=
+          result=false
         done
         >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
     - name: Run
@@ -39,7 +39,7 @@ runs:
       with:
         advanced-security: false
         annotations: true
-        config: case(!config.outputs.result, format('{0}/zizmor.yml', github.action_path))
+        config: case(fromJson(has-config.outputs.result), '', format('{0}/zizmor.yml', github.action_path))
         # persona: pedantic (TODO use this)
         strict-collection: true
         version: 1.33.1

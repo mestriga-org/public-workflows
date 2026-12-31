@@ -45,7 +45,7 @@ jobs:
             # - ignore patterns are never retrieved from trees
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
-            shell: bin/bash --posix -Cefuo pipefail -- {0} # for -pipefail
+            shell: /bin/bash --posix -Cefuo pipefail -- {0} # for -pipefail
             run: |-
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               shopt -s lastpipe
@@ -60,7 +60,7 @@ jobs:
             # cannot be performed on a tree because ls-tree --format does not support %(eolinfo)
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
-            shell: bin/bash --posix -Cefuo pipefail -- {0} # for -pipefail
+            shell: /bin/bash --posix -Cefuo pipefail -- {0} # for -pipefail
             run: |-
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               shopt -s lastpipe

@@ -12,14 +12,24 @@ runs:
       uses: $/.github/actions/mktemp
       with:
         directory: true
+    - name: Get version
+      id: version
+      shell: /bin/sh -Cefu -- {0}
+      env:
+        # renovate: datasource=github-releases depName=kjanat/actionlint versioning=semver
+        INPUT_VERSION: 1.17.1
+      run: |-
+        set -- "$INPUT_VERSION"
+        unset -v INPUT_VERSION
+        >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${1:?}"
     - name: Download
       id: download
       uses: $/.github/actions/gh-release-download
       with:
         repo: kjanat/actionlint
-        tag: v1.17.1
+        tag: v${{ steps.version.outputs.result  }}
         output: ${{ steps.temp-dir.outputs.path }}/actionlint.tar.gz
-        pattern: actionlint_1.17.1_linux_amd64.tar.gz
+        pattern: actionlint_${{ steps.version.outputs.result  }}_linux_amd64.tar.gz
     # TODO prevent symlink extraction
     # TODO filter extracted attributes
     - name: Extract

@@ -10,6 +10,13 @@ const [
 	// @ts-expect-error 2591
 	import('node:os'),
 ])
+
+function getInput(name: string) : string {
+	const data = process.env[`INPUT_${name.toUpperCase()}`]
+	assert.notEqual(data, undefined)
+	return data
+}
+
 // https://github.com/actions/runner/blob/v2.339.1/src/Runner.Common/ActionCommand.cs#L51
 function escapeData(value: string) {
 	return value.replaceAll(
@@ -17,7 +24,7 @@ function escapeData(value: string) {
 		x => `%${x.charCodeAt(0).toString(16)}`
 	)
 }
-const data = process.env['INPUT_DATA']
-assert.notEqual(data, undefined)
+
+const data = getInput('data')
 if (data === '') throw new Error('Input required and not supplied: data')
 process.stdout.write(`::add-matcher::${ escapeData(data) }${EOL}`)

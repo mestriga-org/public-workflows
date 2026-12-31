@@ -8,12 +8,14 @@ runs:
       with:
         paths: .github
     - name: Run actionlint
-      uses: kjanat/actionlint/preview@master # zizmor: ignore[unpinned-uses]
+      shell: /bin/sh -Cefu -- {0}
       env:
         ACTIONLINT_NETWORK_POLICY: ${{ github.action_path }}/network-policy.toml
+        GITHUB_TOKEN: ${{ github.token }}
       # TODO --new-from-rev REV
-      # TODO shared network policy: disable jsdelivr
       # TODO pin ref
-      with:
-        ref: master
-        flags: ${{ case(!runner.debug, '', '--debug --network-stats') }}
+      # actionlint:ignore-next-line script-interpolation -- input only used as condition
+      run: |-
+        exec npx -fy --loglevel=error --ignore-scripts --allow-remote=all \
+          https://pkg.pr.new/kjanat/actionlint/@kjanat/actionlint@master \
+          ${{ case(!runner.debug, '', '--debug --network-stats ') }}--verbose --output-format=github check --hyperlinks never --

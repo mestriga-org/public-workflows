@@ -69,7 +69,6 @@ runs:
         bareRepository = explicit
         [trace2]
         destinationDebug = true
-        normalBrief = true
         [transfer]
         credentialsInUrl = die
         connectivityCheck = auto
@@ -78,10 +77,3 @@ runs:
         useConfigOnly
         [worktree]
         useRelativePaths'
-    - name: Append runner debug mode settings to global Git config file
-      if: runner.debug
-      shell: /bin/sh -Cefu -- {0}
-      run: |-
-        >>~/.gitconfig command -p printf '%s\n' \
-        '[trace2]
-        normalTarget = true'

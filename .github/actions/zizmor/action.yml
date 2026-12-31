@@ -19,17 +19,22 @@ runs:
           exit 1
         }
         unset -v result
-        for result in \
+        result=true
+        set -- \
           .github/zizmor.yml \
           .github/zizmor.yaml \
           zizmor.yml \
           zizmor.yaml
         do
-          if command -p [ -f "${result:?}" ]
-          then result=true; break
+          if command -p [ -f "${1:?}" ]
+          then break
           else case $? in (1) ;; (*) exit; esac
           fi
-          result=false
+          shift
+          case $# in (0)
+            result=false
+            break
+          esac
         done
         >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
     - name: Run

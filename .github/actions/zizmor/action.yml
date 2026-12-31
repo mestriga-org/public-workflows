@@ -9,7 +9,7 @@ runs:
       uses: $/.github/actions/git-sparse-checkout-check
       with:
         paths: .github
-    - name: Test configuration
+    - name: Locate configuration
       id: has-config
       shell: /bin/sh -Cefu -- {0}
       run: |-

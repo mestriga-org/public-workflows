@@ -1,7 +1,7 @@
 # For pnpm v12.10
 name: Pnpm lint
 on: workflow_call
-defaults: { run: { shell: sh } }
+defaults: { run: { shell: '/bin/sh -Cefu -- {0}' } }
 env: { DO_NOT_TRACK: 1 }
 permissions: { }
 jobs:
@@ -46,6 +46,5 @@ jobs:
         # pnpm uses chalk, that recognizes GHA with FORCE_COLOR=true
         # pnpm generates github action groups
         run: |-
-          set -Cfu
           unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
           FORCE_COLOR=3 exec pnpm --dir . pm --aggregate-output --fail-if-no-match -r run -- lint

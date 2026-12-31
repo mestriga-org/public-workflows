@@ -1,6 +1,6 @@
 name: Renovate config validation
 on: workflow_call
-defaults: { run: { shell: sh } }
+defaults: { run: { shell: '/bin/sh -Cefu -- {0}' } }
 env: { DO_NOT_TRACK: 1 }
 permissions: { }
 jobs:

@@ -1,6 +1,6 @@
 name: Git check
 on: workflow_call
-defaults: { run: { shell: sh } }
+defaults: { run: { shell: '/bin/sh -Cefu -- {0}' } }
 env: { DO_NOT_TRACK: 1 }
 permissions: { }
 jobs:
@@ -26,7 +26,6 @@ jobs:
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             run: |-
-              set -Cfu
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               unset -v parent; parent=$(command git hash-object -t tree -- /dev/null)
               exec git -c core.whitespace=tabwidth=1,indent_with_nontab \
@@ -36,7 +35,6 @@ jobs:
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
             run: |-
-              set -Cfu
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
               command git grep --cached -qIP -e \\c@ -- || case $? in (1) exit 0 ;; (*) exit; esac
               >&2 command -p echo Null byte in text file.
@@ -47,10 +45,10 @@ jobs:
             # - ignore patterns are never retrieved from trees
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
-            shell: bash
+            shell: bin/bash --posix -Cefuo pipefail -- {0} # for -pipefail
             run: |-
-              set -Cfu -o posix
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+              shopt -s lastpipe
               exec git -c core.quotePath= \
                   ls-files -ci --exclude-standard -- | {
                   unset -v -- path
@@ -62,10 +60,10 @@ jobs:
             # cannot be performed on a tree because ls-tree --format does not support %(eolinfo)
             env:
               GIT_TEST_DISALLOW_ABBREVIATED_OPTIONS: true
-            shell: bash
+            shell: bin/bash --posix -Cefuo pipefail -- {0} # for -pipefail
             run: |-
-              set -Cfu -o posix
               unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+              shopt -s lastpipe
               exec git -c core.quotePath= \
                   ls-files -c --format='.%(eolinfo:index)%x09.%(eolattr)%x09%(path)' -- | {
                   unset -v -- info attr path

@@ -16,6 +16,6 @@ runs:
       # TODO pin ref
       # actionlint:ignore-next-line script-interpolation -- input only used as condition
       run: |-
-        exec npx -fy --loglevel=error --ignore-scripts --allow-remote=all \
+        exec npm exec -fy --loglevel=error --ignore-scripts --allow-remote=all -- \
           https://pkg.pr.new/kjanat/actionlint/@kjanat/actionlint@master \
           ${{ case(!runner.debug, '', '--debug --network-stats ') }}--verbose --output-format=github check --hyperlinks never --

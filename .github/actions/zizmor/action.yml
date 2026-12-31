@@ -25,7 +25,7 @@ runs:
           zizmor.yml \
           zizmor.yaml
         do
-          if command -p [ -f "${1:?}" ]
+          if command -p [ -f "${result:?}" ]
           then break
           else case $? in (1) ;; (*) exit; esac
           fi

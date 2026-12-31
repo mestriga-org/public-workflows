@@ -23,7 +23,8 @@ jobs:
       - name: List presets
         id: presets
         run: |-
-          set -- presets/*.json
+          CDPATH='' cd -- presets
+          set -- *.json
           {
               command -p echo 'result<<EOF'
               while :; do
@@ -32,7 +33,7 @@ jobs:
                   then
                     case ${1:?} in (*'
           '*) command -p false; esac
-                    command -p printf '%s\n' "${1:?}"
+                    command -p printf 'presets/%s\n' "${1:?}"
                   else
                     case $? in (1) ;; (*) exit; esac
                   fi

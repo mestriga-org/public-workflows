@@ -8,7 +8,7 @@ runs:
       with:
         paths: .github
     - name: Run actionlint
-      uses: kjanat/actionlint/preview@master
+      uses: kjanat/actionlint/preview@master # zizmor: ignore[unpinned-uses]
       env:
         ACTIONLINT_NETWORK_POLICY: ${{ github.action_path }}/network-policy.toml
       # TODO --new-from-rev REV

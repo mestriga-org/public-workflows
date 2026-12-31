@@ -49,7 +49,7 @@ dependencies:
         repo_id: 1217640442
     'kjanat/actionlint@master':
         ref: 'master'
-        commit: 'sha1-233015870c871f6928406782e07d4fda3df54675'
+        commit: 'sha1-8245a0ed1b1be2d4d703af400649495ac7284d33'
         owner_id: 6353477
         repo_id: 1326162482
     'pnpm/setup@v3.2.0':

@@ -25,11 +25,4 @@ jobs:
         - name: Zizmor
           uses: $/.github/actions/zizmor
         - name: Actionlint preview
-          uses: kjanat/actionlint/preview@master
-          # TODO --new-from-rev REV
-          # TODO shared network policy
-          # -tool shellcheck='rshellcheck -o all'
-          # TODO seel how it determines actions to lint
-          with:
-            ref: master
-            flags: ${{ case(!runner.debug, '', '--debug --network-stats') }}
+          uses: $/.github/actions/actionlint-preview

@@ -1,0 +1,19 @@
+name: actionlint-preview
+description: Static check GHA workflow files with actionlint
+runs:
+  using: composite
+  steps:
+    - name: Validate checkout
+      uses: $/.github/actions/git-sparse-checkout-check
+      with:
+        paths: .github
+    - name: Run actionlint
+      uses: kjanat/actionlint/preview@master
+      env:
+        ACTIONLINT_NETWORK_POLICY: ${{ github.action_path }}/network-policy.toml
+      # TODO --new-from-rev REV
+      # TODO shared network policy: disable jsdelivr
+      # TODO pin ref
+      with:
+        ref: master
+        flags: ${{ case(!runner.debug, '', '--debug --network-stats') }}

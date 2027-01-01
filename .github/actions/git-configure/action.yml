@@ -38,8 +38,6 @@ runs:
         parallel = 0
         [hook]
         jobs = -1
-        [http]
-        sslVersion = tlsv1.3
         [index]
         ;sparse
         threads

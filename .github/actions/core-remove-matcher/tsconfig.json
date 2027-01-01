@@ -1,0 +1,4 @@
+{
+	"compilerOptions": { "erasableSyntaxOnly": true },
+	"typeAcquisition": { "enable": true },
+}

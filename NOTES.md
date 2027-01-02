@@ -39,6 +39,10 @@
   - throw if undefined or empty if { required: true }
   - trim if { trimWhitespace: false }
 
+## /dev/tty
+
+- not present
+
 ## Required status checks
 
 - jobs reusing workflows do not generate status checks

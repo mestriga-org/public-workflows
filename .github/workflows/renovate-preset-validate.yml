@@ -23,7 +23,7 @@ jobs:
       - name: List presets
         id: presets
         run: |-
-          CDPATH='' cd -- presets
+          cd -- ./presets
           set -- *.json
           {
               command -p echo 'result<<EOF'

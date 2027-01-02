@@ -3,11 +3,6 @@ description: Static check GHA workflow files with actionlint
 runs:
   using: composite
   steps:
-    # ".git" (with stat)
-    - name: Validate checkout
-      uses: $/.github/actions/git-sparse-checkout-check
-      with:
-        paths: .github
     - name: Create temp dir
       id: temp-dir
       uses: $/.github/actions/mktemp
@@ -45,25 +40,31 @@ runs:
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
         exec /usr/bin/tar -C "${1:?}" -xkf "${2:?}" -- actionlint
+    - name: Validate Git Root
+      shell: /bin/sh -Cefu -- {0}
+      run: command -p [ -e .git ]
+    - name: Validate checkout
+      uses: $/.github/actions/git-sparse-checkout-check
+      with:
+        paths: .github
     - name: Get configuration
       id: config
       shell: /bin/sh -Cefu -- {0}
       run: |-
-        command -p [ -e .git ] || {
-          case $? in (1) ;; (*) exit; esac
-          >&2 command -p echo "'.'" is not a Git root
-          exit 1
-        }
+        cd -- ./.github
         unset -v result
         for result in yaml yml; do
-          result=.github/actionlint.$result
+          result=actionlint.$result
           if command -p [ -e "${result:?}" ]
           then break
           else case $? in (1) ;; (*) exit; esac
           fi
           result=
         done
-        case $result in ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml; esac
+        case $result in
+            ('') result=${GITHUB_ACTION_PATH:?}/actionlint.yml
+        ;;  (*) result=.github/${result:?}
+        esac
         >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${result:?}"
     - name: Add problem matcher
       id: add-matcher

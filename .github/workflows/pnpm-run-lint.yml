@@ -7,7 +7,6 @@ permissions: { }
 jobs:
   # TODO pnpm permissions check
   # TODO: audit
-  # Note: colors cannot be safely enabled in Github Actions
   # Issue: pnpm --loglevel debug does not increase verbosity
   # TODO add tsc and eslint problem matchers
   pnpm-run-lint:
@@ -15,12 +14,6 @@ jobs:
     timeout-minutes: 3
     runs-on: ubuntu-slim
     env:
-      NODE_OPTIONS: >- # for v25.8
-        --disable-proto=delete
-        --force-context-aware
-        --force-node-api-uncaught-exceptions-policy
-        --frozen-intrinsics
-        --no-global-search-paths
       PNPM_CONFIG_WORKSPACE_DIR: ${{ github.workspace }}
     steps:
       - name: Configure git
@@ -41,8 +34,7 @@ jobs:
         with:
           require-lockfile: true
       - name: Pnpm run lint
-        # can combine -r --stream --agregate-output
-        # pnpm uses chalk, that recognizes GHA with FORCE_COLOR=true
+        # can combine -r --stream --agregate-output to enable multi-script mode even when there is a single script
         # pnpm generates github action groups
         run: |-
           unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL

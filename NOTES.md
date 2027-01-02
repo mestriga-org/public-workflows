@@ -1,11 +1,11 @@
 # Facts
 
-# Miscellaneous
+## Miscellaneous
 
 - default run.shell when unspecified is bash in non posix mode
 - all shells are run with -e
 
-# Job dependencies
+## Job dependencies
 
 - possible job results are 'success', 'skipped', 'failure' and 'cancelled'
 - needs context in job condition contains all ancestor jobs
@@ -22,7 +22,7 @@
 - worflows that use other workflows have invalid syntax if any used workflow has invalid syntax
 - workflows, reusable or not, need strictly to be in /.github/workflows, while actions can be anywhere
 
-# Inputs
+## Inputs
 
 - names are matches case insensitively
 - For workflow_call:
@@ -39,11 +39,11 @@
   - throw if undefined or empty if { required: true }
   - trim if { trimWhitespace: false }
 
-# Required status checks
+## Required status checks
 
 - jobs reusing workflows do not generate status checks
 - skipped is counted as success
 
-# Refs
+## Refs
 
 #  https://github.com/orgs/community/discussions/45058#discussioncomment-7465690

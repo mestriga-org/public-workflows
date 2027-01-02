@@ -1,0 +1,63 @@
+name: github-app-token-via-keyvault
+description:
+  Sign using azure keyvault.
+  For az cli v2.91.0.
+  Performs standard az cli retries.
+inputs:
+  config-dir: { required: true }
+  key-vault-name: { required: true }
+  key-name: { required: true }
+  digest: { required : true}
+runs:
+  using: composite
+  steps:
+    - name: Sign
+      shell: /bin/sh -Cefu -- {0}
+      env:
+        AZURE_CONFIG_DIR: ${{ inputs.azure-config-dir }}
+        INPUT_VAULT_NAME: ${{ inputs.vault-name }}
+        INPUT_KEY_NAME: ${{ inputs.name }}
+        INPUT_DIGEST: ${{ inputs.digest }}
+      run: |-
+        set -- "$INPUT_VAULT_NAME" "$INPUT_KEY_NAME"
+        unset -v INPUT_VAULT_NAME INPUT_KEY_NAME
+        unset -v base64; base64=$INPUT_DIGEST; unset -v INPUT_DIGEST
+        unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
+        unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
+        command -p printf '::stop-commands::%s\n' "${token:?}"
+        _local () {
+            unset -f _local
+            local LC_ALL=POSIX
+            case ${#base64} in (43)
+                case $base64 in (*[!A-Za-z0-9_-]*?) ;; (*[AEIMQUYcgkosw048]) return; esac
+            esac
+            return 1
+        }
+        _local
+        base64=$(
+            <<EOF command -p tr -- _- /+
+        ${base64:?}
+        EOF
+        )
+        base64=$(
+            exec exec az keyvault key sign -o tsv --query signature \
+                --vault-name "${1:?}" -n "${2:?}" \
+                -a RS256 --digest "${base64:?}="
+        )
+        _local() {
+            unset -f _local
+            local LC_ALL=POSIX
+            case ${#base64} in (344)
+                case $base64 in (*[!A-Za-z0-9+/]*???) ;; (*[AQgw]==) return; esac
+            esac
+            return 1
+        }
+        _local
+        base64=$(
+            <<EOF command -p tr -- /+ _-
+        ${base64%???}
+        EOF
+        )
+        command -p printf '::%s::\n' "${token:?}"
+        command -p printf '::add-mask::%s\n' "${base64:?}"
+        >>"${GITHUB_OUTPUT:?}" command -p printf 'result<<EOF\n%s\nEOF\n' "${base64:?}"

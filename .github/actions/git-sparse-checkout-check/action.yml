@@ -15,9 +15,7 @@ runs:
         INPUT_PATHS: ${{ inputs.paths }}
       shell: /bin/bash --posix -Cefuo pipefail -- {0} # for read -d '' and -pipefail
       run: |-
-        set -- "$INPUT_PATHS"
-        unset -v INPUT_PATHS
-        unset -v path
+        unset -v path; path=$INPUT_PATHS; unset -v INPUT_PATHS
         {
             set --
             while :; do

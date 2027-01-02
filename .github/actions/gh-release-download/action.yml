@@ -13,6 +13,8 @@ runs:
   steps:
     - name: Download # performs no retries
       env:
+        CLICOLOR_FORCE: ${{ env.CLICOLOR_FORCE || '1' }}
+        GH_DEBUG: ${{ env.GH_DEBUG || runner.debug }}
         GH_TOKEN: ${{ github.token }}
         INPUT_REPO: ${{ inputs.repo }}
         INPUT_OUTPUT: ${{ inputs.output }}
@@ -26,10 +28,12 @@ runs:
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
-        ${{ case(!runner.debug, '', 'GH_DEBUG=1 ') }}CLICOLOR_FORCE=1 exec gh release -R "${1:?}" download --clobber -O "${2:?}" -p "${3:?}" -- "${4:?}"
+        exec gh release -R "${1:?}" download --clobber -O "${2:?}" -p "${3:?}" -- "${4:?}"
     - name: Verify # retries attestation verification, but not ref sha lookup
       shell: /bin/sh -Cefu -- {0}
       env:
+        CLICOLOR_FORCE: ${{ env.CLICOLOR_FORCE || '1' }}
+        GH_DEBUG: ${{ env.GH_DEBUG || runner.debug }}
         GH_TOKEN: ${{ github.token }}
         INPUT_REPO: ${{ inputs.repo }}
         INPUT_TAG: ${{ inputs.tag }}
@@ -41,4 +45,4 @@ runs:
         unset -v ACTIONS_ID_TOKEN_REQUEST_TOKEN ACTIONS_ID_TOKEN_REQUEST_URL
         unset -v token; </proc/sys/kernel/random/uuid IFS= read -r token
         command -p printf '::stop-commands::%s\n' "${token:?}"
-        ${{ case(!runner.debug, '', 'GH_DEBUG=1 ') }}CLICOLOR_FORCE=1 exec gh release -R "${1:?}" verify-asset -- "${2:?}" "${3:?}"
+        exec gh release -R "${1:?}" verify-asset -- "${2:?}" "${3:?}"

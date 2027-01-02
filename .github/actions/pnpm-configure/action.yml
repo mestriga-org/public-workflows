@@ -5,6 +5,7 @@ description:
 runs:
   using: composite
   steps:
+    # TODO enforce settings that should not be overriden
     - name: Write pnpm configuration
       shell: /bin/sh -Cefu -- {0}
       # actionlint:ignore-next-line script-interpolation -- input used only as condition
@@ -15,6 +16,7 @@ runs:
         # shellcheck disable=SC2016
         >pnpm/config.yaml command -p printf '%s\n' \
         'bail: false
+        ci: true
         color: always
         engineStrict: true
         fetchRetryMaxtimeout: 10000
@@ -24,9 +26,9 @@ runs:
         minimumReleaseAgeIgnoreMissingTime: false
         minimumReleaseAgeStrict: true
         modulesCacheMaxAge: 0
-        nodeOptions: ${NODE_OPTIONS}
         packageImportMethod: hardlink
         pmOnFail: error
+        runtimeOnFail: error
         shellEmulator: true
         trustPolicy: no-downgrade
         verifyDepsBeforeRun: error'
